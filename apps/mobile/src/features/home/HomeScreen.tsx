@@ -18,14 +18,6 @@ const CATEGORIES: { key: Category; label: string; emoji: string; list: string }[
   { key: 'vehicle', label: 'Véhicules', emoji: '🚗', list: '/vehicles' },
 ];
 
-const DESTINATIONS = [
-  { city: 'Kribi', image: IMG.beach2, text: 'Plages & chutes de la Lobé' },
-  { city: 'Limbe', image: IMG.beach1, text: 'Sable noir & jardin botanique' },
-  { city: 'Buea', image: IMG.city1, text: 'Au pied du Mont Cameroun' },
-  { city: 'Douala', image: IMG.palm1, text: 'Capitale économique' },
-  { city: 'Yaoundé', image: IMG.building1, text: 'La ville aux sept collines' },
-];
-
 interface ServiceCard {
   to: string;
   label: string;
@@ -60,13 +52,12 @@ function toCards(ids: string[]): CatalogCardItem[] {
 
 const toPopular = (c: CatalogCardItem): PopularItem => ({ id: c.id, to: c.to, name: c.name, image: c.image, city: c.city, rating: c.rating, reviews: c.reviews, price: c.price, kindLabel: c.kindLabel });
 
-const FEATURED_IDS = [...ACCOMMODATIONS, ...RESTAURANTS, ...VEHICLES].filter((x) => x.featured).map((x) => x.id);
-
+/** Three offers per category (one dot each under the carousel); "Tous" mixes one of each kind. */
 const POPULAR: Record<Category, PopularItem[]> = {
-  all: toCards(FEATURED_IDS).map(toPopular),
-  accommodation: toCards(topIds('accommodation', 5)).map(toPopular),
-  restaurant: toCards(topIds('restaurant', 5)).map(toPopular),
-  vehicle: toCards(topIds('vehicle', 5)).map(toPopular),
+  all: toCards([...topIds('accommodation', 1), ...topIds('restaurant', 1), ...topIds('vehicle', 1)]).map(toPopular),
+  accommodation: toCards(topIds('accommodation', 3)).map(toPopular),
+  restaurant: toCards(topIds('restaurant', 3)).map(toPopular),
+  vehicle: toCards(topIds('vehicle', 3)).map(toPopular),
 };
 
 const SUGGESTED: Record<Category, CatalogCardItem[]> = {
@@ -97,7 +88,6 @@ export function HomeScreen() {
 
   const recent = useMemo(() => toCards(recentlyViewed).filter((x) => category === 'all' || x.kind === category), [recentlyViewed, category]);
   const rail = recent.length > 0 ? recent : SUGGESTED[category];
-  const cityList = category === 'all' ? '/accommodations' : current.list;
 
   return (
     <div className="relative flex flex-col flex-1 min-h-0 bg-brand-900 screen-in">
@@ -195,24 +185,27 @@ export function HomeScreen() {
           </ul>
         </section>
 
-        {/* Destinations */}
-        <section className="mt-6" aria-labelledby="dest-title">
-          <h2 id="dest-title" className="mb-3 text-[20px] font-extrabold tracking-tight text-ink-900">
-            Destinations pour vous
-          </h2>
-          <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto no-scrollbar scroll-px-4 px-4">
-            {DESTINATIONS.map((d) => (
-              <li key={d.city} className="w-[138px] shrink-0 snap-start">
-                <Link to={`${cityList}?city=${encodeURIComponent(d.city)}`} className="group block">
-                  <div className="h-[138px] overflow-hidden rounded-[18px] bg-ink-100">
-                    <img src={d.image} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
-                  </div>
-                  <p className="mt-2 text-[14px] font-semibold text-ink-900">{d.city}</p>
-                  <p className="text-[12.5px] leading-snug text-ink-500">{d.text}</p>
-                </Link>
-              </li>
+        {/* Services — explicit call-to-action buttons */}
+        <section className="mt-6">
+          <SectionHeader title="Nos services" />
+          <div className="grid grid-cols-3 gap-3">
+            {SERVICES.map(({ to, label, cta, image, icon: Icon }) => (
+              <Link key={to} to={to} className="group flex flex-col overflow-hidden rounded-[18px] bg-white shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
+                <div className="relative h-[84px] bg-ink-100">
+                  <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+                  <span className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-[9px] bg-white/95 text-brand-700 shadow-card">
+                    <Icon size={15} />
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col gap-2 p-2.5">
+                  <span className="text-[12px] font-bold leading-tight text-ink-900">{label}</span>
+                  <span className="mt-auto inline-flex h-8 w-full items-center justify-center gap-1 rounded-full bg-brand-700 text-[11px] font-bold text-white shadow-[0_4px_10px_rgba(26,107,69,0.35)] transition-colors group-hover:bg-brand-800 group-active:bg-brand-900">
+                    {cta} <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+              </Link>
             ))}
-          </ul>
+          </div>
         </section>
 
         {/* Popular offers — auto-rotating cover-flow carousel, follows the selected category */}
@@ -244,29 +237,6 @@ export function HomeScreen() {
             </div>
           </div>
         </Link>
-
-        {/* Services — explicit call-to-action buttons */}
-        <section className="mt-5">
-          <SectionHeader title="Nos services" />
-          <div className="grid grid-cols-3 gap-3">
-            {SERVICES.map(({ to, label, cta, image, icon: Icon }) => (
-              <Link key={to} to={to} className="group flex flex-col overflow-hidden rounded-[18px] bg-white shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
-                <div className="relative h-[84px] bg-ink-100">
-                  <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
-                  <span className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-[9px] bg-white/95 text-brand-700 shadow-card">
-                    <Icon size={15} />
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col gap-2 p-2.5">
-                  <span className="text-[12px] font-bold leading-tight text-ink-900">{label}</span>
-                  <span className="mt-auto inline-flex h-8 w-full items-center justify-center gap-1 rounded-full bg-brand-700 text-[11px] font-bold text-white shadow-[0_4px_10px_rgba(26,107,69,0.35)] transition-colors group-hover:bg-brand-800 group-active:bg-brand-900">
-                    {cta} <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
       </main>
 
       <AssistantFab />

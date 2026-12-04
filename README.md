@@ -39,7 +39,7 @@ npm run build          # builds de production (apps/*/dist)
 node qa/mobile.mjs     # smoke test Playwright de l’app client (serveur 5173 requis)
 node qa/admin.mjs      # smoke test Playwright des dashboards (serveur 5174 requis)
 node qa/responsive.mjs # vérification des largeurs 375/390/414/430 et 1024/1280/1440/1600
-node qa/home.mjs       # accueil : cadre iPhone 11, rotation du carrousel (10 s), bannière dorée
+node qa/home.mjs       # accueil : cadre iPhone 11, carrousel une image + 3 points (3 s), bannière dorée
 ```
 
 Les tests Playwright utilisent le Chrome installé localement (`channel: 'chrome'`).
