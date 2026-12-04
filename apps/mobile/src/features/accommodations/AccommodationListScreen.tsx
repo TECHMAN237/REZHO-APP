@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { ChevronDown, MapPin, SearchX, SlidersHorizontal, Users } from 'lucide-react';
 import { ACCOMMODATIONS, ACCOMMODATION_TYPE_LABEL, CITIES, formatFCFA, matches, type AccommodationType, type City } from '@rezho/shared';
-import { Badge, BottomSheet, Button, Chip, Counter, EmptyState, FavoriteButton, Rating, Select } from '@/components/ui';
+import { Badge, BottomSheet, Button, Chip, Counter, EmptyState, ExpandableCard, FavoriteButton, Rating, Select } from '@/components/ui';
+import { AccommodationQuickDetails } from '@/components/cards/QuickDetails';
 import { Screen } from '@/components/layout/Screen';
 import { AssistantFab } from '@/components/layout/AssistantFab';
 import { useAppStore } from '@/store/useAppStore';
@@ -147,10 +148,10 @@ export function AccommodationListScreen() {
             }
           />
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-3 pb-20">
             {list.map((a) => (
               <li key={a.id}>
-                <Link to={`/accommodations/${a.id}`} className="flex gap-3 rounded-[16px] bg-white p-2.5 shadow-card">
+                <ExpandableCard title={a.name} moreTo={`/accommodations/${a.id}`} details={<AccommodationQuickDetails item={a} />}>
                   <div className="relative shrink-0">
                     <img src={a.images[0]} alt="" className="h-[86px] w-[86px] rounded-[12px] object-cover" loading="lazy" />
                     {a.discount && (
@@ -170,7 +171,7 @@ export function AccommodationListScreen() {
                       {formatFCFA(a.pricePerNight)} <span className="text-[11px] font-medium text-ink-500">/ nuit</span>
                     </p>
                   </div>
-                </Link>
+                </ExpandableCard>
               </li>
             ))}
           </ul>

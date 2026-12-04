@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { CalendarDays, ChevronRight, Clock, Users } from 'lucide-react';
 import { RESTAURANTS, addDays, formatDate, todayISO } from '@rezho/shared';
-import { BottomSheet, Button, Calendar, Chip, Counter, Input, Stepper, Textarea } from '@/components/ui';
+import { BottomSheet, Button, Calendar, Chip, Counter, ExpandableCard, Input, Stepper, Textarea } from '@/components/ui';
+import { RestaurantQuickDetails } from '@/components/cards/QuickDetails';
 import { Screen } from '@/components/layout/Screen';
 import { useAppStore } from '@/store/useAppStore';
 import { RESTAURANT_TIME_SLOTS } from '@/lib/booking';
@@ -68,14 +69,14 @@ export function RestaurantReservationScreen() {
       <div className="py-2">
         <Stepper steps={['Détails', 'Confirmation', 'Terminé']} current={1} />
       </div>
-      <div className="mt-3 flex gap-3 rounded-[14px] bg-white p-2.5 shadow-card">
-        <img src={item.images[0]} alt="" className="h-14 w-14 rounded-[10px] object-cover" />
+      <ExpandableCard className="mt-3" title={item.name} moreTo={`/restaurants/${item.id}`} details={<RestaurantQuickDetails item={item} />}>
+        <img src={item.images[0]} alt="" className="h-14 w-14 shrink-0 rounded-[10px] object-cover" />
         <div className="min-w-0">
           <p className="text-[13px] font-bold text-ink-900 truncate">{item.name}</p>
           <p className="text-[11px] text-ink-500">{item.address}</p>
           <p className="text-[11px] font-semibold text-brand-700">{item.openingHours}</p>
         </div>
-      </div>
+      </ExpandableCard>
 
       <section className="mt-5">
         <h2 className="text-[13px] font-semibold text-ink-700 mb-2">Date</h2>

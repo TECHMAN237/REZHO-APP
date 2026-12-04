@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Clock, MapPin, Phone, Star, UtensilsCrossed } from 'lucide-react';
 import { DISH_CATEGORIES, RESTAURANTS, formatFCFA, type DishCategory } from '@rezho/shared';
@@ -21,6 +21,11 @@ export function RestaurantDetailScreen() {
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
   const [tab, setTab] = useState<Tab>('menu');
   const [category, setCategory] = useState<DishCategory | 'Tous'>('Tous');
+  const addRecentlyViewed = useAppStore((s) => s.addRecentlyViewed);
+
+  useEffect(() => {
+    if (item) addRecentlyViewed(item.id);
+  }, [item, addRecentlyViewed]);
 
   if (!item) return <Navigate to="/restaurants" replace />;
   const dishes = item.menu.filter((d) => category === 'Tous' || d.category === category);

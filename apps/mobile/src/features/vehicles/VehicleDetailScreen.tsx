@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Calendar, Check, Fuel, Gauge, MapPin, Palette, Settings2, ShieldCheck, Users } from 'lucide-react';
 import { VEHICLES, formatFCFA } from '@rezho/shared';
@@ -13,6 +13,11 @@ export function VehicleDetailScreen() {
   const favorites = useAppStore((s) => s.favorites);
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
   const [slide, setSlide] = useState(0);
+  const addRecentlyViewed = useAppStore((s) => s.addRecentlyViewed);
+
+  useEffect(() => {
+    if (item) addRecentlyViewed(item.id);
+  }, [item, addRecentlyViewed]);
 
   if (!item) return <Navigate to="/vehicles" replace />;
 

@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { Heart, MapPin } from 'lucide-react';
 import { ACCOMMODATIONS, RESTAURANTS, VEHICLES, formatFCFA } from '@rezho/shared';
-import { Button, EmptyState, FavoriteButton, Rating } from '@/components/ui';
+import { Button, EmptyState, ExpandableCard, FavoriteButton, Rating } from '@/components/ui';
+import { ItemQuickDetails } from '@/components/cards/QuickDetails';
 import { Screen } from '@/components/layout/Screen';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { AssistantFab } from '@/components/layout/AssistantFab';
@@ -32,10 +33,10 @@ export function FavoritesScreen() {
             }
           />
         ) : (
-          <ul className="space-y-3 mt-1">
+          <ul className="space-y-3 mt-1 pb-16">
             {items.map((it) => (
               <li key={it.id}>
-                <Link to={it.to} className="flex gap-3 rounded-[16px] bg-white p-2.5 shadow-card">
+                <ExpandableCard title={it.name} moreTo={it.to} details={<ItemQuickDetails id={it.id} />}>
                   <img src={it.image} alt="" className="h-[84px] w-[84px] rounded-[12px] object-cover shrink-0" loading="lazy" />
                   <div className="flex-1 min-w-0 py-0.5">
                     <div className="flex items-start justify-between gap-2">
@@ -51,7 +52,7 @@ export function FavoritesScreen() {
                     </p>
                     <p className="mt-1 text-[13px] font-bold text-brand-700">{it.price}</p>
                   </div>
-                </Link>
+                </ExpandableCard>
               </li>
             ))}
           </ul>

@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { BedDouble, CalendarDays, ChevronRight, Info, Users } from 'lucide-react';
 import { ACCOMMODATIONS, formatDate, formatDateRange, formatFCFA, nightsBetween, type PriceLine } from '@rezho/shared';
-import { BottomSheet, Button, Calendar, Checkbox, Counter, Input, Stepper, Textarea, nextAvailableRange } from '@/components/ui';
+import { BottomSheet, Button, Calendar, Checkbox, Counter, ExpandableCard, Input, Stepper, Textarea, nextAvailableRange } from '@/components/ui';
+import { AccommodationQuickDetails, RoomQuickDetails } from '@/components/cards/QuickDetails';
 import { Screen } from '@/components/layout/Screen';
 import { useAppStore } from '@/store/useAppStore';
 import { ACCOMMODATION_OPTIONS, SERVICE_FEE } from '@/lib/booking';
@@ -96,14 +97,14 @@ export function AccommodationBookingScreen() {
         <Stepper steps={['Détails', 'Paiement', 'Confirmation']} current={1} />
       </div>
 
-      <div className="mt-3 flex gap-3 rounded-[14px] bg-white p-2.5 shadow-card">
-        <img src={item.images[0]} alt="" className="h-14 w-14 rounded-[10px] object-cover" />
+      <ExpandableCard className="mt-3" title={item.name} moreTo={`/accommodations/${item.id}`} details={<AccommodationQuickDetails item={item} />}>
+        <img src={item.images[0]} alt="" className="h-14 w-14 shrink-0 rounded-[10px] object-cover" />
         <div className="min-w-0">
           <p className="text-[13px] font-bold text-ink-900 truncate">{item.name}</p>
           <p className="text-[11px] text-ink-500">{item.address}</p>
           <p className="text-[11px] font-semibold text-brand-700">{formatFCFA(room.pricePerNight)} / nuit</p>
         </div>
-      </div>
+      </ExpandableCard>
 
       <section className="mt-5">
         <h2 className="text-[13px] font-semibold text-ink-700 mb-2">Dates de séjour</h2>
@@ -140,17 +141,28 @@ export function AccommodationBookingScreen() {
       </section>
 
       <section className="mt-5">
-        <h2 className="text-[13px] font-semibold text-ink-700 mb-2">Type de chambre</h2>
-        <button type="button" onClick={() => setRoomOpen(true)} className="flex w-full items-center gap-3 rounded-[12px] border border-ink-200 bg-white p-2.5 text-left">
-          <img src={room.image} alt="" className="h-11 w-11 rounded-[8px] object-cover" />
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-[13px] font-semibold text-ink-700">Type de chambre</h2>
+          {item.rooms.length > 1 && (
+            <button type="button" onClick={() => setRoomOpen(true)} className="inline-flex items-center gap-0.5 text-[12px] font-bold text-brand-700">
+              Changer <ChevronRight size={14} />
+            </button>
+          )}
+        </div>
+        <ExpandableCard
+          key={room.id}
+          title={room.name}
+          moreTo={`/accommodations/${item.id}/rooms/${room.id}`}
+          details={<RoomQuickDetails accommodation={item} room={room} />}
+        >
+          <img src={room.image} alt="" className="h-11 w-11 shrink-0 rounded-[8px] object-cover" />
           <span className="flex-1 min-w-0">
             <span className="block text-[13px] font-bold text-ink-900">{room.name}</span>
             <span className="flex items-center gap-1 text-[11px] text-ink-500">
               <BedDouble size={12} /> {room.bed} · {room.capacity} pers. max
             </span>
           </span>
-          <ChevronRight size={16} className="text-ink-500" />
-        </button>
+        </ExpandableCard>
       </section>
 
       <section className="mt-5">
@@ -200,28 +212,38 @@ export function AccommodationBookingScreen() {
       </BottomSheet>
 
       <BottomSheet open={roomOpen} onClose={() => setRoomOpen(false)} title="Choisir une chambre">
-        <ul className="space-y-2.5 pb-2">
-          {item.rooms.map((r) => (
-            <li key={r.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  setRoomId(r.id);
-                  setRoomOpen(false);
-                }}
-                className={`flex w-full gap-3 rounded-[14px] border p-2.5 text-left ${r.id === room.id ? 'border-brand-600 bg-brand-50' : 'border-ink-200 bg-white'}`}
-              >
-                <img src={r.image} alt="" className="h-16 w-16 rounded-[10px] object-cover" />
-                <span className="flex-1 min-w-0">
-                  <span className="block text-[13px] font-bold text-ink-900">{r.name}</span>
-                  <span className="block text-[11px] text-ink-500">
-                    {r.bed} · {r.capacity} pers.
+        <ul className="space-y-2.5 px-0.5 pt-0.5 pb-2">
+          {item.rooms.map((r) => {
+            const choose = () => {
+              setRoomId(r.id);
+              setRoomOpen(false);
+            };
+            return (
+              <li key={r.id}>
+                <ExpandableCard
+                  title={r.name}
+                  selected={r.id === room.id}
+                  onSelect={choose}
+                  moreTo={`/accommodations/${item.id}/rooms/${r.id}`}
+                  details={<RoomQuickDetails accommodation={item} room={r} />}
+                  extraAction={
+                    <button type="button" onClick={choose} className="inline-flex h-8 items-center rounded-full bg-brand-700 px-3 text-[12px] font-bold text-white">
+                      Choisir
+                    </button>
+                  }
+                >
+                  <img src={r.image} alt="" className="h-16 w-16 shrink-0 rounded-[10px] object-cover" />
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[13px] font-bold text-ink-900">{r.name}</span>
+                    <span className="block text-[11px] text-ink-500">
+                      {r.bed} · {r.capacity} pers.
+                    </span>
+                    <span className="block mt-1 text-[13px] font-bold text-brand-700">{formatFCFA(r.pricePerNight)} / nuit</span>
                   </span>
-                  <span className="block mt-1 text-[13px] font-bold text-brand-700">{formatFCFA(r.pricePerNight)} / nuit</span>
-                </span>
-              </button>
-            </li>
-          ))}
+                </ExpandableCard>
+              </li>
+            );
+          })}
         </ul>
       </BottomSheet>
     </Screen>
