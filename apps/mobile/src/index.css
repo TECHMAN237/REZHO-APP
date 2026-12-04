@@ -70,6 +70,12 @@ textarea::placeholder {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
 /* Screen enter transition (restrained) */
 @keyframes screen-in {

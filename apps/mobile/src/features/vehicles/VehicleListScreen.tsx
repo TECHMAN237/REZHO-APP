@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { ChevronDown, Fuel, MapPin, SearchX, Settings2, SlidersHorizontal, Users } from 'lucide-react';
 import { CITIES, VEHICLES, VEHICLE_TYPES, formatFCFA, matches, type City, type Transmission, type VehicleType } from '@rezho/shared';
-import { Badge, BottomSheet, Button, Chip, EmptyState, FavoriteButton, Rating, Select } from '@/components/ui';
+import { Badge, BottomSheet, Button, Chip, EmptyState, ExpandableCard, FavoriteButton, Rating, Select } from '@/components/ui';
+import { VehicleQuickDetails } from '@/components/cards/QuickDetails';
 import { Screen } from '@/components/layout/Screen';
 import { AssistantFab } from '@/components/layout/AssistantFab';
 import { useAppStore } from '@/store/useAppStore';
@@ -97,18 +98,24 @@ export function VehicleListScreen() {
         {list.length === 0 ? (
           <EmptyState icon={<SearchX size={28} />} title="Aucun véhicule trouvé" text="Modifiez vos filtres ou choisissez une autre ville." />
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-3 pb-20">
             {list.map((v) => (
               <li key={v.id}>
-                <Link to={`/vehicles/${v.id}`} className="block overflow-hidden rounded-[16px] bg-white shadow-card">
-                  <div className="relative h-[150px]">
-                    <img src={v.images[0]} alt="" className="h-full w-full object-cover" loading="lazy" />
-                    <FavoriteButton active={favorites.includes(v.id)} onToggle={() => toggleFavorite(v.id)} className="absolute top-2 right-2" />
-                    <span className="absolute left-2 top-2">
-                      <Badge tone={v.available ? 'success' : 'danger'}>{v.available ? 'Disponible' : 'Indisponible'}</Badge>
-                    </span>
-                  </div>
-                  <div className="p-3">
+                <ExpandableCard
+                  title={v.name}
+                  moreTo={`/vehicles/${v.id}`}
+                  details={<VehicleQuickDetails item={v} />}
+                  media={
+                    <div className="relative h-[150px] bg-ink-100">
+                      <img src={v.images[0]} alt="" className="h-full w-full object-cover" loading="lazy" />
+                      <FavoriteButton active={favorites.includes(v.id)} onToggle={() => toggleFavorite(v.id)} className="absolute top-2 right-2" />
+                      <span className="absolute left-2 top-2">
+                        <Badge tone={v.available ? 'success' : 'danger'}>{v.available ? 'Disponible' : 'Indisponible'}</Badge>
+                      </span>
+                    </div>
+                  }
+                >
+                  <div className="flex-1 min-w-0 px-0.5">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-[14px] font-bold text-ink-900 truncate">{v.name}</p>
                       <Badge tone="neutral">{v.type}</Badge>
@@ -134,7 +141,7 @@ export function VehicleListScreen() {
                       {formatFCFA(v.pricePerDay)} <span className="text-[11px] font-medium text-ink-500">/ jour</span>
                     </p>
                   </div>
-                </Link>
+                </ExpandableCard>
               </li>
             ))}
           </ul>

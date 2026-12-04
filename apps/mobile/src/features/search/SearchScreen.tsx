@@ -1,15 +1,19 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { MapPin, Search, SearchX, X } from 'lucide-react';
 import { ACCOMMODATIONS, RESTAURANTS, VEHICLES, formatFCFA, matches } from '@rezho/shared';
-import { Chip, EmptyState, Rating } from '@/components/ui';
+import { Chip, EmptyState, ExpandableCard, Rating } from '@/components/ui';
+import { ItemQuickDetails } from '@/components/cards/QuickDetails';
 import { Screen } from '@/components/layout/Screen';
 
 type Kind = 'all' | 'accommodation' | 'restaurant' | 'vehicle';
+const KINDS: Kind[] = ['all', 'accommodation', 'restaurant', 'vehicle'];
 
 export function SearchScreen() {
+  const [params] = useSearchParams();
+  const initialKind = params.get('kind') as Kind | null;
   const [q, setQ] = useState('');
-  const [kind, setKind] = useState<Kind>('all');
+  const [kind, setKind] = useState<Kind>(initialKind && KINDS.includes(initialKind) ? initialKind : 'all');
 
   const results = useMemo(() => {
     const acc = ACCOMMODATIONS.filter((a) => matches(`${a.name} ${a.city} ${a.address} ${a.type}`, q)).map((a) => ({
@@ -97,7 +101,7 @@ export function SearchScreen() {
         <ul className="space-y-3">
           {results.map((r) => (
             <li key={r.id}>
-              <Link to={r.to} className="flex gap-3 rounded-[16px] bg-white p-2.5 shadow-card">
+              <ExpandableCard title={r.name} moreTo={r.to} details={<ItemQuickDetails id={r.id} />}>
                 <img src={r.image} alt="" className="h-[72px] w-[72px] rounded-[12px] object-cover shrink-0" loading="lazy" />
                 <div className="flex-1 min-w-0">
                   <p className="text-[10px] font-semibold text-brand-700 uppercase tracking-wide">{r.label}</p>
@@ -109,7 +113,7 @@ export function SearchScreen() {
                     <MapPin size={12} /> {r.city} · <span className="font-bold text-brand-700">{r.price}</span>
                   </p>
                 </div>
-              </Link>
+              </ExpandableCard>
             </li>
           ))}
         </ul>

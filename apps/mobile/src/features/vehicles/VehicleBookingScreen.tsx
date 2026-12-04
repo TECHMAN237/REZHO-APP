@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { CalendarDays, ChevronRight, Info, MapPin, ShieldCheck } from 'lucide-react';
 import { VEHICLES, daysInclusive, formatDate, formatFCFA, type PriceLine } from '@rezho/shared';
-import { BottomSheet, Button, Calendar, Checkbox, Input, Select, Stepper, nextAvailableRange } from '@/components/ui';
+import { BottomSheet, Button, Calendar, Checkbox, ExpandableCard, Input, Select, Stepper, nextAvailableRange } from '@/components/ui';
+import { VehicleQuickDetails } from '@/components/cards/QuickDetails';
 import { Screen } from '@/components/layout/Screen';
 import { useAppStore } from '@/store/useAppStore';
 import { PICKUP_LOCATIONS, SERVICE_FEE, VEHICLE_OPTIONS } from '@/lib/booking';
@@ -100,8 +101,8 @@ export function VehicleBookingScreen() {
       <div className="py-2">
         <Stepper steps={['Détails', 'Paiement', 'Confirmation']} current={1} />
       </div>
-      <div className="mt-3 flex gap-3 rounded-[14px] bg-white p-2.5 shadow-card">
-        <img src={item.images[0]} alt="" className="h-14 w-20 rounded-[10px] object-cover" />
+      <ExpandableCard className="mt-3" title={item.name} moreTo={`/vehicles/${item.id}`} details={<VehicleQuickDetails item={item} />}>
+        <img src={item.images[0]} alt="" className="h-14 w-20 shrink-0 rounded-[10px] object-cover" />
         <div className="min-w-0">
           <p className="text-[13px] font-bold text-ink-900 truncate">{item.name}</p>
           <p className="text-[11px] text-ink-500">
@@ -109,7 +110,7 @@ export function VehicleBookingScreen() {
           </p>
           <p className="text-[11px] font-semibold text-brand-700">{formatFCFA(item.pricePerDay)} / jour</p>
         </div>
-      </div>
+      </ExpandableCard>
 
       <section className="mt-5">
         <h2 className="text-[13px] font-semibold text-ink-700 mb-2">Période de location</h2>

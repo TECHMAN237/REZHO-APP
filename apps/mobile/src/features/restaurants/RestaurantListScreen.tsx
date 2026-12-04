@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { ChevronDown, Clock, MapPin, SearchX, SlidersHorizontal } from 'lucide-react';
 import { CITIES, RESTAURANTS, formatFCFA, matches, type City } from '@rezho/shared';
-import { BottomSheet, Button, Chip, EmptyState, FavoriteButton, Rating, Select } from '@/components/ui';
+import { BottomSheet, Button, Chip, EmptyState, ExpandableCard, FavoriteButton, Rating, Select } from '@/components/ui';
+import { RestaurantQuickDetails } from '@/components/cards/QuickDetails';
 import { Screen } from '@/components/layout/Screen';
 import { AssistantFab } from '@/components/layout/AssistantFab';
 import { useAppStore } from '@/store/useAppStore';
@@ -96,16 +97,22 @@ export function RestaurantListScreen() {
         {list.length === 0 ? (
           <EmptyState icon={<SearchX size={28} />} title="Aucun restaurant trouvé" text="Essayez une autre cuisine ou une autre ville." />
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-3 pb-20">
             {list.map((r) => (
               <li key={r.id}>
-                <Link to={`/restaurants/${r.id}`} className="block overflow-hidden rounded-[16px] bg-white shadow-card">
-                  <div className="relative h-[130px]">
-                    <img src={r.images[0]} alt="" className="h-full w-full object-cover" loading="lazy" />
-                    <FavoriteButton active={favorites.includes(r.id)} onToggle={() => toggleFavorite(r.id)} className="absolute top-2 right-2" />
-                    <span className="absolute left-2 bottom-2 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-ink-900">{r.cuisine}</span>
-                  </div>
-                  <div className="p-3">
+                <ExpandableCard
+                  title={r.name}
+                  moreTo={`/restaurants/${r.id}`}
+                  details={<RestaurantQuickDetails item={r} />}
+                  media={
+                    <div className="relative h-[130px] bg-ink-100">
+                      <img src={r.images[0]} alt="" className="h-full w-full object-cover" loading="lazy" />
+                      <FavoriteButton active={favorites.includes(r.id)} onToggle={() => toggleFavorite(r.id)} className="absolute top-2 right-2" />
+                      <span className="absolute left-2 bottom-2 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-ink-900">{r.cuisine}</span>
+                    </div>
+                  }
+                >
+                  <div className="flex-1 min-w-0 px-0.5">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-[14px] font-bold text-ink-900 truncate">{r.name}</p>
                       <span className="text-[11px] font-bold text-ink-700" aria-label={`Gamme de prix ${r.priceLevel} sur 3`}>
@@ -125,7 +132,7 @@ export function RestaurantListScreen() {
                       <span className="font-bold text-brand-700">env. {formatFCFA(r.avgPrice)} / pers.</span>
                     </div>
                   </div>
-                </Link>
+                </ExpandableCard>
               </li>
             ))}
           </ul>

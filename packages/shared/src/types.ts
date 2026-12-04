@@ -54,6 +54,11 @@ export interface RoomOption {
   pricePerNight: number;
   image: string;
   amenities: AmenityKey[];
+  /** Extra photos of the room (the cover `image` is always shown first). */
+  images?: string[];
+  /** Surface in m². */
+  surface?: number;
+  description?: string;
 }
 
 export interface Accommodation {

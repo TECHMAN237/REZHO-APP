@@ -11,6 +11,7 @@ import { SearchScreen } from '@/features/search/SearchScreen';
 import { AccommodationListScreen } from '@/features/accommodations/AccommodationListScreen';
 import { AccommodationDetailScreen } from '@/features/accommodations/AccommodationDetailScreen';
 import { AccommodationBookingScreen } from '@/features/accommodations/AccommodationBookingScreen';
+import { RoomDetailScreen } from '@/features/accommodations/RoomDetailScreen';
 import { RestaurantListScreen } from '@/features/restaurants/RestaurantListScreen';
 import { RestaurantDetailScreen } from '@/features/restaurants/RestaurantDetailScreen';
 import { RestaurantReservationScreen } from '@/features/restaurants/RestaurantReservationScreen';
@@ -30,7 +31,7 @@ import { HelpScreen } from '@/features/profile/HelpScreen';
 import { PaymentMethodsScreen } from '@/features/profile/PaymentMethodsScreen';
 import { AssistantScreen } from '@/features/assistant/AssistantScreen';
 
-const DARK_STATUS_ROUTES = [/^\/$/, /^\/onboarding/, /^\/(accommodations|restaurants|vehicles)\/[^/]+$/];
+const DARK_STATUS_ROUTES = [/^\/$/, /^\/home$/, /^\/onboarding/, /^\/(accommodations|restaurants|vehicles)\/[^/]+$/, /^\/accommodations\/[^/]+\/rooms\/[^/]+$/];
 
 function Shell() {
   const { pathname } = useLocation();
@@ -70,6 +71,7 @@ export const router = createBrowserRouter([
           { path: '/search', element: <SearchScreen /> },
           { path: '/accommodations', element: <AccommodationListScreen /> },
           { path: '/accommodations/:id', element: <AccommodationDetailScreen /> },
+          { path: '/accommodations/:id/rooms/:roomId', element: <RoomDetailScreen /> },
           { path: '/booking/accommodation/:id', element: <AccommodationBookingScreen /> },
           { path: '/restaurants', element: <RestaurantListScreen /> },
           { path: '/restaurants/:id', element: <RestaurantDetailScreen /> },

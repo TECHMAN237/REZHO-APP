@@ -62,6 +62,8 @@ interface AppState {
   isAuthenticated: boolean;
   user: Profile;
   favorites: string[];
+  /** Ids of the accommodations / restaurants / vehicles opened most recently (newest first). */
+  recentlyViewed: string[];
   bookings: Booking[];
   draft: BookingDraft | null;
   chat: ChatMessage[];
@@ -74,6 +76,7 @@ interface AppState {
   register: (data: { name: string; email: string; phone: string }) => void;
   logout: () => void;
   toggleFavorite: (id: string) => void;
+  addRecentlyViewed: (id: string) => void;
   setDraft: (draft: BookingDraft | null) => void;
   confirmBooking: (method: PaymentMethod) => Booking | null;
   cancelBooking: (id: string) => void;
@@ -109,6 +112,7 @@ const initialState = {
   isAuthenticated: false,
   user: defaultProfile,
   favorites: ['acc_vallee', 'rest_bantu'],
+  recentlyViewed: ['acc_seme', 'acc_vallee', 'veh_tucson', 'rest_bantu', 'acc_mont', 'veh_corolla', 'rest_fourchette'],
   bookings: SEED_BOOKINGS,
   draft: null,
   chat: initialChat,
@@ -144,6 +148,9 @@ export const useAppStore = create<AppState>()(
         set((s) => ({
           favorites: s.favorites.includes(id) ? s.favorites.filter((f) => f !== id) : [...s.favorites, id],
         })),
+
+      addRecentlyViewed: (id) =>
+        set((s) => (s.recentlyViewed[0] === id ? s : { recentlyViewed: [id, ...s.recentlyViewed.filter((r) => r !== id)].slice(0, 12) })),
 
       setDraft: (draft) => set({ draft }),
 
@@ -203,6 +210,7 @@ export const useAppStore = create<AppState>()(
         isAuthenticated: s.isAuthenticated,
         user: s.user,
         favorites: s.favorites,
+        recentlyViewed: s.recentlyViewed,
         bookings: s.bookings,
         draft: s.draft,
         chat: s.chat,

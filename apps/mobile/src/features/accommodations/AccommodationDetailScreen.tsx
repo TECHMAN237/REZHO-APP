@@ -1,51 +1,12 @@
-import { useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import {
-  ArrowLeft,
-  Bath,
-  BedDouble,
-  Briefcase,
-  Car,
-  ChefHat,
-  Coffee,
-  Dumbbell,
-  Lock,
-  MapPin,
-  Mountain,
-  Shield,
-  Snowflake,
-  Tv,
-  UtensilsCrossed,
-  Waves,
-  WashingMachine,
-  Wifi,
-  Wine,
-  Star,
-  Check,
-} from 'lucide-react';
-import { ACCOMMODATIONS, AMENITY_LABEL, formatFCFA, type AmenityKey } from '@rezho/shared';
-import { Button, FavoriteButton, Rating } from '@/components/ui';
+import { useEffect, useState } from 'react';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, BedDouble, MapPin, Star, Check } from 'lucide-react';
+import { ACCOMMODATIONS, AMENITY_LABEL, formatFCFA } from '@rezho/shared';
+import { Button, ExpandableCard, FavoriteButton, Rating } from '@/components/ui';
+import { RoomQuickDetails } from '@/components/cards/QuickDetails';
 import { AssistantFab } from '@/components/layout/AssistantFab';
+import { AMENITY_ICON } from '@/lib/amenities';
 import { useAppStore } from '@/store/useAppStore';
-
-export const AMENITY_ICON: Record<AmenityKey, typeof Wifi> = {
-  wifi: Wifi,
-  pool: Waves,
-  ac: Snowflake,
-  parking: Car,
-  gym: Dumbbell,
-  restaurant: UtensilsCrossed,
-  tv: Tv,
-  bathroom: Bath,
-  minibar: Wine,
-  kitchen: ChefHat,
-  balcony: Mountain,
-  security: Shield,
-  safe: Lock,
-  desk: Briefcase,
-  breakfast: Coffee,
-  laundry: WashingMachine,
-};
 
 const REVIEWS = [
   { name: 'Martin T.', rating: 5, text: 'Personnel très accueillant, chambre impeccable et petit-déjeuner copieux.', date: 'Il y a 2 semaines' },
@@ -61,8 +22,13 @@ export function AccommodationDetailScreen() {
   const item = ACCOMMODATIONS.find((a) => a.id === id);
   const favorites = useAppStore((s) => s.favorites);
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
+  const addRecentlyViewed = useAppStore((s) => s.addRecentlyViewed);
   const [tab, setTab] = useState<Tab>('details');
   const [slide, setSlide] = useState(0);
+
+  useEffect(() => {
+    if (item) addRecentlyViewed(item.id);
+  }, [item, addRecentlyViewed]);
 
   if (!item) return <Navigate to="/accommodations" replace />;
 
@@ -139,8 +105,12 @@ export function AccommodationDetailScreen() {
               <ul className="space-y-2.5">
                 {item.rooms.map((r) => (
                   <li key={r.id}>
-                    <Link to={`/booking/accommodation/${item.id}?room=${r.id}`} className="flex gap-3 rounded-[14px] bg-white p-2.5 shadow-card">
-                      <img src={r.image} alt="" className="h-16 w-16 rounded-[10px] object-cover" loading="lazy" />
+                    <ExpandableCard
+                      title={r.name}
+                      moreTo={`/accommodations/${item.id}/rooms/${r.id}`}
+                      details={<RoomQuickDetails accommodation={item} room={r} />}
+                    >
+                      <img src={r.image} alt="" className="h-16 w-16 shrink-0 rounded-[10px] object-cover" loading="lazy" />
                       <div className="flex-1 min-w-0">
                         <p className="text-[13px] font-bold text-ink-900 truncate">{r.name}</p>
                         <p className="flex items-center gap-1 text-[11px] text-ink-500">
@@ -150,7 +120,7 @@ export function AccommodationDetailScreen() {
                           {formatFCFA(r.pricePerNight)} <span className="text-[10px] font-medium text-ink-500">/ nuit</span>
                         </p>
                       </div>
-                    </Link>
+                    </ExpandableCard>
                   </li>
                 ))}
               </ul>
