@@ -1,6 +1,7 @@
 /**
- * Home screen check: iPhone 11 phone frame, popular-offers carousel auto-rotation (10 s),
- * golden promo banner, service cards. Requires the mobile dev server on 5173.
+ * Home screen check: iPhone 11 phone frame, popular-offers carousel (one image at a time,
+ * 3 dots, auto-advance every 3 s), golden promo banner, service cards.
+ * Requires the mobile dev server on 5173.
  */
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
@@ -17,15 +18,19 @@ await page.waitForTimeout(2500);
 const frame = await page.locator('#phone-frame').boundingBox();
 console.log('frame size', Math.round(frame.width), 'x', Math.round(frame.height));
 await page.screenshot({ path: 'qa/screenshots/home/home-iphone11-frame.png' });
-const center = () => page.locator('[aria-roledescription="carrousel"] a[aria-current="true"] p').first().innerText();
+const carousel = page.locator('[aria-roledescription="carrousel"]');
+await carousel.scrollIntoViewIfNeeded();
+await page.mouse.move(5, 5); // hovering the carousel pauses it
+const center = () => carousel.locator('a[aria-current="true"] p').first().innerText();
+console.log('dots:', await carousel.getByRole('button', { name: /Afficher l’offre/ }).count());
 const firstCenter = await center();
-await page.waitForTimeout(10500);
+await page.waitForTimeout(3800);
 const secondCenter = await center();
-console.log('center before:', firstCenter, '| after 10s:', secondCenter, '| rotated:', firstCenter !== secondCenter);
-await page.screenshot({ path: 'qa/screenshots/home/home-iphone11-after-10s.png' });
-await page.getByRole('button', { name: 'Offre suivante' }).click();
+console.log('center before:', firstCenter, '| after 3s:', secondCenter, '| rotated:', firstCenter !== secondCenter);
+await page.screenshot({ path: 'qa/screenshots/home/home-iphone11-after-3s.png' });
+await carousel.getByRole('button', { name: /Afficher l’offre 3/ }).click();
 await page.waitForTimeout(900);
-console.log('after next click:', await center());
+console.log('after 3rd dot click:', await center());
 await page.goto('http://localhost:5173/login');
 await page.evaluate(() => localStorage.setItem('rezho-mobile-v1', JSON.stringify({ state: { onboarded: true, isAuthenticated: false }, version: 0 })));
 await page.goto('http://localhost:5173/login');
