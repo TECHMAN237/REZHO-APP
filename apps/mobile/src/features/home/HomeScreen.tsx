@@ -8,14 +8,15 @@ import { AssistantFab } from '@/components/layout/AssistantFab';
 import { catalogItem, type CatalogCardItem, type CatalogKind } from '@/components/cards/QuickDetails';
 import { useAppStore } from '@/store/useAppStore';
 import { PopularCarousel, type PopularItem } from './PopularCarousel';
+import { DiscoverCarousel } from './DiscoverCarousel';
 
 type Category = 'all' | CatalogKind;
 
-const CATEGORIES: { key: Category; label: string; emoji: string; list: string }[] = [
-  { key: 'all', label: 'Tous', emoji: '🧭', list: '/search' },
-  { key: 'accommodation', label: 'Hébergements', emoji: '🏨', list: '/accommodations' },
-  { key: 'restaurant', label: 'Restaurants', emoji: '🍽️', list: '/restaurants' },
-  { key: 'vehicle', label: 'Véhicules', emoji: '🚗', list: '/vehicles' },
+const CATEGORIES: { key: Category; label: string; emoji: string; list: string; railTitle: string }[] = [
+  { key: 'all', label: 'Tous', emoji: '🧭', list: '/search', railTitle: '' },
+  { key: 'accommodation', label: 'Logement', emoji: '🏨', list: '/accommodations', railTitle: 'Logements les mieux notés' },
+  { key: 'restaurant', label: 'Restaurants', emoji: '🍽️', list: '/restaurants', railTitle: 'Restaurants les mieux notés' },
+  { key: 'vehicle', label: 'Véhicules', emoji: '🚗', list: '/vehicles', railTitle: 'Véhicules les mieux notés' },
 ];
 
 interface ServiceCard {
@@ -27,7 +28,7 @@ interface ServiceCard {
 }
 
 const SERVICES: ServiceCard[] = [
-  { to: '/accommodations', label: 'Hébergements', cta: 'Réserver', image: IMG.hotelExterior1, icon: BedDouble },
+  { to: '/accommodations', label: 'Logement', cta: 'Réserver', image: IMG.hotelExterior1, icon: BedDouble },
   { to: '/restaurants', label: 'Restaurants', cta: 'Réserver', image: IMG.restaurant1, icon: UtensilsCrossed },
   { to: '/vehicles', label: 'Véhicules', cta: 'Réserver', image: IMG.suv5, icon: Car },
 ];
@@ -52,26 +53,58 @@ function toCards(ids: string[]): CatalogCardItem[] {
 
 const toPopular = (c: CatalogCardItem): PopularItem => ({ id: c.id, to: c.to, name: c.name, image: c.image, city: c.city, rating: c.rating, reviews: c.reviews, price: c.price, kindLabel: c.kindLabel });
 
-/** Three offers per category (one dot each under the carousel); "Tous" mixes one of each kind. */
-const POPULAR: Record<Category, PopularItem[]> = {
-  all: toCards([...topIds('accommodation', 1), ...topIds('restaurant', 1), ...topIds('vehicle', 1)]).map(toPopular),
-  accommodation: toCards(topIds('accommodation', 3)).map(toPopular),
-  restaurant: toCards(topIds('restaurant', 3)).map(toPopular),
-  vehicle: toCards(topIds('vehicle', 3)).map(toPopular),
-};
+/** Three popular offers (one dot each): one accommodation, one restaurant, one vehicle. */
+const POPULAR: PopularItem[] = toCards([...topIds('accommodation', 1), ...topIds('restaurant', 1), ...topIds('vehicle', 1)]).map(toPopular);
 
-const SUGGESTED: Record<Category, CatalogCardItem[]> = {
-  all: toCards([...topIds('accommodation', 2), ...topIds('restaurant', 2), ...topIds('vehicle', 2)]),
+/** Best offers shown under a category tab. */
+const TOP_BY_KIND: Record<CatalogKind, CatalogCardItem[]> = {
   accommodation: toCards(topIds('accommodation', 6)),
   restaurant: toCards(topIds('restaurant', 6)),
   vehicle: toCards(topIds('vehicle', 6)),
 };
+
+const SUGGESTED: CatalogCardItem[] = toCards([...topIds('accommodation', 2), ...topIds('restaurant', 2), ...topIds('vehicle', 2)]);
 
 function RoundArrow({ to, label }: { to: string; label: string }) {
   return (
     <Link to={to} aria-label={label} className="flex h-9 w-9 items-center justify-center rounded-full bg-ink-100 text-ink-900 transition-colors hover:bg-ink-200">
       <ArrowRight size={18} />
     </Link>
+  );
+}
+
+/** Square photo cards in a horizontal rail (recently viewed, best offers of a category). */
+function ItemRail({ items, favorites, onToggleFavorite }: { items: CatalogCardItem[]; favorites: string[]; onToggleFavorite: (id: string) => void }) {
+  return (
+    <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto no-scrollbar scroll-px-4 px-4">
+      {items.map((it) => {
+        const fav = favorites.includes(it.id);
+        return (
+          <li key={it.id} className="relative w-[138px] shrink-0 snap-start">
+            <Link to={it.to} className="group block">
+              <div className="h-[138px] overflow-hidden rounded-[18px] bg-ink-100">
+                <img src={it.image} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+              </div>
+              <p className="mt-2 truncate text-[14px] font-semibold text-ink-900">{it.name}</p>
+              <p className="flex items-center gap-1 truncate text-[12.5px] text-ink-500">
+                {it.city} ·
+                <Star size={11} className="fill-ink-900 text-ink-900" aria-hidden="true" />
+                <span className="text-ink-700">{it.rating.toFixed(1)}</span>
+              </p>
+            </Link>
+            <button
+              type="button"
+              onClick={() => onToggleFavorite(it.id)}
+              aria-label={fav ? `Retirer ${it.name} des favoris` : `Ajouter ${it.name} aux favoris`}
+              aria-pressed={fav}
+              className="absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center transition-transform active:scale-90"
+            >
+              <Heart size={22} strokeWidth={2} className={`drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] ${fav ? 'fill-danger text-white' : 'fill-black/30 text-white'}`} />
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -86,8 +119,7 @@ export function HomeScreen() {
   const [category, setCategory] = useState<Category>('all');
   const current = CATEGORIES.find((c) => c.key === category)!;
 
-  const recent = useMemo(() => toCards(recentlyViewed).filter((x) => category === 'all' || x.kind === category), [recentlyViewed, category]);
-  const rail = recent.length > 0 ? recent : SUGGESTED[category];
+  const recent = useMemo(() => toCards(recentlyViewed), [recentlyViewed]);
 
   return (
     <div className="relative flex flex-col flex-1 min-h-0 bg-brand-900 screen-in">
@@ -113,130 +145,126 @@ export function HomeScreen() {
           own border-radius is not reliably painted by mobile browsers. */}
       <div aria-hidden="true" className="h-2 shrink-0 rounded-t-[28px] bg-white" />
       <main className="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-white px-4 pb-28">
-        {/* Search — large pill, as on the reference */}
-        <button
-          type="button"
-          onClick={() => navigate(category === 'all' ? '/search' : `/search?kind=${category}`)}
-          className="mt-4 flex h-[56px] w-full items-center justify-center gap-2.5 rounded-full border border-ink-100 bg-white text-[15px] font-semibold text-ink-900 shadow-[0_4px_18px_rgba(15,26,20,0.12)] transition-shadow hover:shadow-[0_6px_22px_rgba(15,26,20,0.16)]"
-        >
-          <Search size={18} strokeWidth={2.4} />
-          Commencer votre recherche
-        </button>
+        {/* 1. Popular offers — first thing on screen */}
+        <section className="mt-3">
+          <SectionHeader title="Offres populaires" to="/search" />
+          <PopularCarousel items={POPULAR} favorites={favorites} onToggleFavorite={toggleFavorite} interval={3000} />
+        </section>
 
-        {/* Categories */}
-        <div className="-mx-4 mt-4 flex gap-2.5 overflow-x-auto no-scrollbar px-4 pb-2 pt-0.5" role="group" aria-label="Catégories">
-          {CATEGORIES.map((c) => {
-            const active = c.key === category;
-            return (
-              <button
-                key={c.key}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setCategory(c.key)}
-                className={`flex h-[46px] shrink-0 items-center gap-2 rounded-full border px-4 text-[14px] font-semibold transition-colors ${
-                  active ? 'border-ink-200 bg-ink-100 text-ink-900 shadow-[inset_0_1px_3px_rgba(15,26,20,0.08)]' : 'border-ink-100 bg-white text-ink-700 shadow-[0_2px_8px_rgba(15,26,20,0.08)] hover:text-ink-900'
-                }`}
-              >
-                <span className="text-[19px] leading-none" aria-hidden="true">
-                  {c.emoji}
-                </span>
-                {c.label}
-              </button>
-            );
-          })}
-        </div>
+        {/* 2. Search + categories */}
+        <section className="mt-5" aria-label="Rechercher">
+          <button
+            type="button"
+            onClick={() => navigate(category === 'all' ? '/search' : `/search?kind=${category}`)}
+            className="flex h-[56px] w-full items-center justify-center gap-2.5 rounded-full border border-ink-100 bg-white text-[15px] font-semibold text-ink-900 shadow-[0_4px_18px_rgba(15,26,20,0.12)] transition-shadow hover:shadow-[0_6px_22px_rgba(15,26,20,0.16)]"
+          >
+            <Search size={18} strokeWidth={2.4} />
+            Commencer votre recherche
+          </button>
 
-        {/* Recently viewed (or suggestions when nothing was opened yet in this category) */}
-        <section className="mt-5" aria-labelledby="recent-title">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 id="recent-title" className="text-[20px] font-extrabold tracking-tight text-ink-900">
-              {recent.length > 0 ? 'Récemment consultés' : 'Suggestions pour vous'}
-            </h2>
-            <RoundArrow to={current.list} label={`Voir tout : ${current.label}`} />
-          </div>
-          <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto no-scrollbar scroll-px-4 px-4">
-            {rail.map((it) => {
-              const fav = favorites.includes(it.id);
+          <div className="-mx-4 mt-4 flex gap-2.5 overflow-x-auto no-scrollbar px-4 pb-2 pt-0.5" role="group" aria-label="Catégories">
+            {CATEGORIES.map((c) => {
+              const active = c.key === category;
               return (
-                <li key={it.id} className="relative w-[138px] shrink-0 snap-start">
-                  <Link to={it.to} className="group block">
-                    <div className="h-[138px] overflow-hidden rounded-[18px] bg-ink-100">
-                      <img src={it.image} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
-                    </div>
-                    <p className="mt-2 truncate text-[14px] font-semibold text-ink-900">{it.name}</p>
-                    <p className="flex items-center gap-1 truncate text-[12.5px] text-ink-500">
-                      {it.city} ·
-                      <Star size={11} className="fill-ink-900 text-ink-900" aria-hidden="true" />
-                      <span className="text-ink-700">{it.rating.toFixed(1)}</span>
-                    </p>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => toggleFavorite(it.id)}
-                    aria-label={fav ? `Retirer ${it.name} des favoris` : `Ajouter ${it.name} aux favoris`}
-                    aria-pressed={fav}
-                    className="absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center transition-transform active:scale-90"
-                  >
-                    <Heart size={22} strokeWidth={2} className={`drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] ${fav ? 'fill-danger text-white' : 'fill-black/30 text-white'}`} />
-                  </button>
-                </li>
+                <button
+                  key={c.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setCategory(c.key)}
+                  className={`flex h-[46px] shrink-0 items-center gap-2 rounded-full border px-4 text-[14px] font-semibold transition-colors ${
+                    active ? 'border-ink-200 bg-ink-100 text-ink-900 shadow-[inset_0_1px_3px_rgba(15,26,20,0.08)]' : 'border-ink-100 bg-white text-ink-700 shadow-[0_2px_8px_rgba(15,26,20,0.08)] hover:text-ink-900'
+                  }`}
+                >
+                  <span className="text-[19px] leading-none" aria-hidden="true">
+                    {c.emoji}
+                  </span>
+                  {c.label}
+                </button>
               );
             })}
-          </ul>
-        </section>
+          </div>
 
-        {/* Services — explicit call-to-action buttons */}
-        <section className="mt-6">
-          <SectionHeader title="Nos services" />
-          <div className="grid grid-cols-3 gap-3">
-            {SERVICES.map(({ to, label, cta, image, icon: Icon }) => (
-              <Link key={to} to={to} className="group flex flex-col overflow-hidden rounded-[18px] bg-white shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
-                <div className="relative h-[84px] bg-ink-100">
-                  <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
-                  <span className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-[9px] bg-white/95 text-brand-700 shadow-card">
-                    <Icon size={15} />
-                  </span>
+          {/* 3. "Tous" → the three services to book; a category → its best offers */}
+          <div className="mt-4 screen-in" key={category}>
+            {category === 'all' ? (
+              <>
+                <h2 className="mb-3 text-[15px] font-bold text-ink-900">Nos services</h2>
+                <div className="grid grid-cols-3 gap-3">
+                  {SERVICES.map(({ to, label, cta, image, icon: Icon }) => (
+                    <Link key={to} to={to} className="group flex flex-col overflow-hidden rounded-[18px] bg-white shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
+                      <div className="relative h-[84px] bg-ink-100">
+                        <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+                        <span className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-[9px] bg-white/95 text-brand-700 shadow-card">
+                          <Icon size={15} />
+                        </span>
+                      </div>
+                      <div className="flex flex-1 flex-col gap-2 p-2.5">
+                        <span className="text-[12px] font-bold leading-tight text-ink-900">{label}</span>
+                        <span className="mt-auto inline-flex h-8 w-full items-center justify-center gap-1 rounded-full bg-brand-700 text-[11px] font-bold text-white shadow-[0_4px_10px_rgba(26,107,69,0.35)] transition-colors group-hover:bg-brand-800 group-active:bg-brand-900">
+                          {cta} <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
+                        </span>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
-                <div className="flex flex-1 flex-col gap-2 p-2.5">
-                  <span className="text-[12px] font-bold leading-tight text-ink-900">{label}</span>
-                  <span className="mt-auto inline-flex h-8 w-full items-center justify-center gap-1 rounded-full bg-brand-700 text-[11px] font-bold text-white shadow-[0_4px_10px_rgba(26,107,69,0.35)] transition-colors group-hover:bg-brand-800 group-active:bg-brand-900">
-                    {cta} <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
-                  </span>
+              </>
+            ) : (
+              <>
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="text-[15px] font-bold text-ink-900">{current.railTitle}</h2>
+                  <RoundArrow to={current.list} label={`Voir tout : ${current.label}`} />
                 </div>
-              </Link>
-            ))}
+                <ItemRail items={TOP_BY_KIND[category]} favorites={favorites} onToggleFavorite={toggleFavorite} />
+              </>
+            )}
           </div>
         </section>
 
-        {/* Popular offers — auto-rotating cover-flow carousel, follows the selected category */}
-        <section className="mt-6">
-          <SectionHeader title="Offres populaires" to={current.list} />
-          <PopularCarousel key={category} items={POPULAR[category]} favorites={favorites} onToggleFavorite={toggleFavorite} interval={3000} />
+        {/* 4. Discover — major events in Douala, Yaoundé and Kribi */}
+        <section className="mt-6" aria-labelledby="discover-title">
+          <div className="mb-3">
+            <h2 id="discover-title" className="text-[15px] font-bold text-ink-900">
+              Découvrir
+            </h2>
+            <p className="text-[12px] text-ink-500">Les grands événements à Douala, Yaoundé et Kribi</p>
+          </div>
+          <DiscoverCarousel interval={3000} />
         </section>
 
-        {/* Promo banner — golden "offer" treatment */}
-        <Link to="/accommodations?promo=1" className="gold-border mt-4 block rounded-[18px] p-[2px] shadow-card">
+        {/* 5. Advertising — golden "offer" treatment */}
+        <Link to="/vehicles" className="gold-border mt-6 block rounded-[18px] p-[2px] shadow-card">
           <div className="relative overflow-hidden rounded-[16px] bg-brand-900 text-white">
             <span className="gold-shine" aria-hidden="true" />
             <div className="flex items-stretch">
               <div className="relative flex-1 px-4 py-4">
                 <span className="gold-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-[0.08em] text-brand-950">
-                  <Sparkles size={10} /> Offre limitée
+                  <Sparkles size={10} /> Offre du jour
                 </span>
-                <p className="gold-text mt-2 text-[24px] font-extrabold leading-none">Jusqu’à -20%</p>
-                <p className="mt-1.5 text-[12px] text-white/85">sur une sélection d’hébergements</p>
+                <p className="gold-text mt-2 text-[26px] font-extrabold leading-none">-10%</p>
+                <p className="mt-1.5 text-[12px] leading-snug text-white/90">Réserve ton véhicule avant le déplacement et bénéficie de 10 % aujourd’hui.</p>
                 <span className="gold-badge mt-3 inline-flex h-8 items-center gap-1 rounded-full px-3.5 text-[11px] font-extrabold text-brand-950">
-                  Voir les offres <ArrowRight size={13} />
+                  Réserver un véhicule <ArrowRight size={13} />
                 </span>
               </div>
-              <div className="relative w-[42%]">
-                <img src={IMG.building2} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+              <div className="relative w-[38%]">
+                <img src={IMG.suv1} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
                 <div className="absolute inset-0 bg-gradient-to-r from-brand-900 via-brand-900/40 to-transparent" />
-                <span className="absolute right-3 top-3 rounded-full bg-brand-950/70 px-2 py-0.5 text-[10px] font-bold text-[#F6E27A] ring-1 ring-[#E8C547]/70">-20%</span>
+                <span className="absolute right-3 top-3 rounded-full bg-brand-950/70 px-2 py-0.5 text-[10px] font-bold text-[#F6E27A] ring-1 ring-[#E8C547]/70">-10%</span>
               </div>
             </div>
           </div>
         </Link>
+
+        {/* 6. Recently viewed (or suggestions when nothing was opened yet) */}
+        <section className="mt-6" aria-labelledby="recent-title">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 id="recent-title" className="text-[15px] font-bold text-ink-900">
+              {recent.length > 0 ? 'Récemment consultés' : 'Suggestions pour vous'}
+            </h2>
+            <RoundArrow to="/search" label="Tout rechercher" />
+          </div>
+          <ItemRail items={recent.length > 0 ? recent : SUGGESTED} favorites={favorites} onToggleFavorite={toggleFavorite} />
+        </section>
       </main>
 
       <AssistantFab />

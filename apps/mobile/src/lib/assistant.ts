@@ -37,7 +37,7 @@ export function generateAssistantReply(question: string): string {
     const top = list.slice(0, 3);
     if (!top.length) return 'Je n’ai pas encore d’hébergement dans cette ville, mais vous pouvez explorer Yaoundé, Douala, Buea, Limbe, Kribi et Bamenda.';
     const lines = top.map((a) => `• ${a.name} (${a.city}) – ${formatFCFA(a.pricePerNight)}/nuit, note ${a.rating.toFixed(1)}`).join('\n');
-    return `Voici ${cheap ? 'les hébergements les plus abordables' : 'les hébergements les mieux notés'}${cityLabel ? ` à ${cityLabel}` : ''} :\n${lines}\n\nOuvrez « Hébergements » pour voir les photos, les chambres et réserver.`;
+    return `Voici ${cheap ? 'les hébergements les plus abordables' : 'les hébergements les mieux notés'}${cityLabel ? ` à ${cityLabel}` : ''} :\n${lines}\n\nOuvrez « Logement » pour voir les photos, les chambres et réserver.`;
   }
   if (/(restaurant|manger|plat|poisson|poulet|ndole|diner|dejeuner|cuisine|table)/.test(q)) {
     let list = byCity(RESTAURANTS).slice();

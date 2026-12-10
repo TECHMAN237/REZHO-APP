@@ -18,7 +18,7 @@ await page.waitForTimeout(2500);
 const frame = await page.locator('#phone-frame').boundingBox();
 console.log('frame size', Math.round(frame.width), 'x', Math.round(frame.height));
 await page.screenshot({ path: 'qa/screenshots/home/home-iphone11-frame.png' });
-const carousel = page.locator('[aria-roledescription="carrousel"]');
+const carousel = page.getByRole('region', { name: 'Offres populaires' });
 await carousel.scrollIntoViewIfNeeded();
 await page.mouse.move(5, 5); // hovering the carousel pauses it
 const center = () => carousel.locator('a[aria-current="true"] p').first().innerText();

@@ -4,6 +4,7 @@ import { ArrowLeft, BedDouble, MapPin, Star, Check } from 'lucide-react';
 import { ACCOMMODATIONS, AMENITY_LABEL, formatFCFA } from '@rezho/shared';
 import { Button, ExpandableCard, FavoriteButton, Rating } from '@/components/ui';
 import { RoomQuickDetails } from '@/components/cards/QuickDetails';
+import { LocationMap } from '@/components/cards/LocationMap';
 import { AssistantFab } from '@/components/layout/AssistantFab';
 import { AMENITY_ICON } from '@/lib/amenities';
 import { useAppStore } from '@/store/useAppStore';
@@ -39,7 +40,7 @@ export function AccommodationDetailScreen() {
 
   return (
     <div className="relative flex flex-col flex-1 min-h-0 bg-brand-50 screen-in">
-      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-4">
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-20">
         <div className="relative h-[300px] shrink-0">
           <div className="flex h-full w-full overflow-x-auto snap-x snap-mandatory no-scrollbar" onScroll={onScroll} aria-label="Galerie photos">
             {item.images.map((src, i) => (
@@ -124,17 +125,6 @@ export function AccommodationDetailScreen() {
                   </li>
                 ))}
               </ul>
-
-              <h2 className="mt-5 mb-2 text-[14px] font-bold text-ink-900">Adresse</h2>
-              <div className="flex items-center gap-3 rounded-[14px] bg-white p-3 shadow-card">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-700">
-                  <MapPin size={18} />
-                </span>
-                <div className="text-[12px]">
-                  <p className="font-semibold text-ink-900">{item.address}</p>
-                  <p className="text-ink-500">{item.city}, Cameroun</p>
-                </div>
-              </div>
             </div>
           )}
 
@@ -207,6 +197,13 @@ export function AccommodationDetailScreen() {
               </ul>
             </div>
           )}
+
+          <section className="mt-6" aria-labelledby="location-title">
+            <h2 id="location-title" className="mb-2 text-[14px] font-bold text-ink-900">
+              Localisation
+            </h2>
+            <LocationMap name={item.name} address={item.address} city={item.city} distanceKm={item.distanceKm} icon={BedDouble} />
+          </section>
         </div>
       </div>
 

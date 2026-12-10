@@ -70,12 +70,7 @@ export function AccommodationListScreen() {
       <Screen
         topBar={{
           back: '/home',
-          title: `Hébergements (${list.length})`,
-          right: (
-            <button type="button" aria-label="Trier et filtrer" onClick={() => setFiltersOpen(true)} className="h-9 w-9 rounded-full flex items-center justify-center text-ink-900 hover:bg-white">
-              <SlidersHorizontal size={18} />
-            </button>
-          ),
+          title: `Logements (${list.length})`,
         }}
         withNav={false}
       >

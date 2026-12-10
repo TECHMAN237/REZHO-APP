@@ -26,7 +26,7 @@ export function SearchScreen() {
       rating: a.rating,
       reviews: a.reviews,
       price: `${formatFCFA(a.pricePerNight)} / nuit`,
-      label: 'Hébergement',
+      label: 'Logement',
     }));
     const rest = RESTAURANTS.filter((r) => matches(`${r.name} ${r.city} ${r.cuisine} ${r.menu.map((d) => d.name).join(' ')}`, q)).map((r) => ({
       id: r.id,
@@ -84,7 +84,7 @@ export function SearchScreen() {
         {(
           [
             ['all', 'Tous'],
-            ['accommodation', 'Hébergements'],
+            ['accommodation', 'Logement'],
             ['restaurant', 'Restaurants'],
             ['vehicle', 'Véhicules'],
           ] as [Kind, string][]

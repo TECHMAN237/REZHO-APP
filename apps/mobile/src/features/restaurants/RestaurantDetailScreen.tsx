@@ -4,6 +4,7 @@ import { ArrowLeft, Clock, MapPin, Phone, Star, UtensilsCrossed } from 'lucide-r
 import { DISH_CATEGORIES, RESTAURANTS, formatFCFA, type DishCategory } from '@rezho/shared';
 import { Badge, Button, Chip, FavoriteButton, Rating } from '@/components/ui';
 import { AssistantFab } from '@/components/layout/AssistantFab';
+import { LocationMap } from '@/components/cards/LocationMap';
 import { useAppStore } from '@/store/useAppStore';
 
 type Tab = 'menu' | 'infos' | 'reviews';
@@ -32,7 +33,7 @@ export function RestaurantDetailScreen() {
 
   return (
     <div className="relative flex flex-col flex-1 min-h-0 bg-brand-50 screen-in">
-      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-4">
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-20">
         <div className="relative h-[260px] shrink-0">
           <img src={item.images[0]} alt={item.name} className="h-full w-full object-cover" />
           <div className="absolute top-3 sm:top-12 left-4 right-4 flex items-center justify-between">
@@ -155,6 +156,13 @@ export function RestaurantDetailScreen() {
               ))}
             </ul>
           )}
+
+          <section className="mt-6" aria-labelledby="location-title">
+            <h2 id="location-title" className="mb-2 text-[14px] font-bold text-ink-900">
+              Localisation
+            </h2>
+            <LocationMap name={item.name} address={item.address} city={item.city} distanceKm={item.distanceKm} icon={UtensilsCrossed} />
+          </section>
         </div>
       </div>
 

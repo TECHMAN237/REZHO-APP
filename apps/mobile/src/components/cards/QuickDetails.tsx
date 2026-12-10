@@ -181,7 +181,7 @@ export function catalogItem(id: string): CatalogCardItem | null {
       rating: a.rating,
       reviews: a.reviews,
       price: `${formatFCFA(a.pricePerNight)} / nuit`,
-      kindLabel: 'Hébergement',
+      kindLabel: 'Logement',
       meta: ACCOMMODATION_TYPE_LABEL[a.type],
     };
   const r = RESTAURANTS.find((x) => x.id === id);

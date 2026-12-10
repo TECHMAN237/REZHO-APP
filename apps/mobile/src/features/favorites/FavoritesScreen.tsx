@@ -13,7 +13,7 @@ export function FavoritesScreen() {
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
 
   const items = [
-    ...ACCOMMODATIONS.filter((a) => favorites.includes(a.id)).map((a) => ({ id: a.id, to: `/accommodations/${a.id}`, name: a.name, image: a.images[0]!, city: a.city, rating: a.rating, reviews: a.reviews, price: `${formatFCFA(a.pricePerNight)} / nuit`, kind: 'Hébergement' })),
+    ...ACCOMMODATIONS.filter((a) => favorites.includes(a.id)).map((a) => ({ id: a.id, to: `/accommodations/${a.id}`, name: a.name, image: a.images[0]!, city: a.city, rating: a.rating, reviews: a.reviews, price: `${formatFCFA(a.pricePerNight)} / nuit`, kind: 'Logement' })),
     ...RESTAURANTS.filter((r) => favorites.includes(r.id)).map((r) => ({ id: r.id, to: `/restaurants/${r.id}`, name: r.name, image: r.images[0]!, city: r.city, rating: r.rating, reviews: r.reviews, price: `env. ${formatFCFA(r.avgPrice)} / pers.`, kind: 'Restaurant' })),
     ...VEHICLES.filter((v) => favorites.includes(v.id)).map((v) => ({ id: v.id, to: `/vehicles/${v.id}`, name: v.name, image: v.images[0]!, city: v.city, rating: v.rating, reviews: v.reviews, price: `${formatFCFA(v.pricePerDay)} / jour`, kind: 'Véhicule' })),
   ];

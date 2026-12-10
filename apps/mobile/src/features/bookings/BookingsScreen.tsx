@@ -10,7 +10,7 @@ import { useAppStore } from '@/store/useAppStore';
 
 type Filter = 'active' | 'completed' | 'cancelled';
 
-const KIND_LABEL: Record<Booking['kind'], string> = { accommodation: 'Hébergement', restaurant: 'Restaurant', vehicle: 'Véhicule' };
+const KIND_LABEL: Record<Booking['kind'], string> = { accommodation: 'Logement', restaurant: 'Restaurant', vehicle: 'Véhicule' };
 
 export function BookingsScreen() {
   const bookings = useAppStore((s) => s.bookings);

@@ -88,6 +88,9 @@ export const IMG = {
   pool1: U('1540541338287-41700207dee6', 1200),
   city1: U('1480714378408-67cf0d13bc1b', 1200),
   palm1: U('1509316785289-025f5b846b35', 1200),
+  // Events (home "Découvrir")
+  eventDance: U('1504609813442-a8924e83f76e', 1200),
+  eventConcert: U('1470229722913-7c0e2dbbafd3', 1200),
 } as const;
 
 export const AVATARS = {

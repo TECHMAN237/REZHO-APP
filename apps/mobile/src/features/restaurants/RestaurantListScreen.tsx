@@ -50,11 +50,6 @@ export function RestaurantListScreen() {
         topBar={{
           back: '/home',
           title: `Restaurants (${list.length})`,
-          right: (
-            <button type="button" aria-label="Filtres" onClick={() => setOpen(true)} className="h-9 w-9 rounded-full flex items-center justify-center text-ink-900 hover:bg-white">
-              <SlidersHorizontal size={18} />
-            </button>
-          ),
         }}
       >
         <div className="flex gap-2 mb-3">
