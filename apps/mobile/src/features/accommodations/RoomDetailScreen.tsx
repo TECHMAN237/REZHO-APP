@@ -5,6 +5,7 @@ import { ACCOMMODATIONS, AMENITY_LABEL, formatFCFA } from '@rezho/shared';
 import { Button, Rating } from '@/components/ui';
 import { AMENITY_ICON } from '@/lib/amenities';
 import { getRoomDetails } from '@/lib/rooms';
+import { useGoBack } from '@/lib/navigation';
 
 /** Full page of one room: photo gallery, key facts, equipment, what is included and the stay rules. */
 export function RoomDetailScreen() {
@@ -13,6 +14,7 @@ export function RoomDetailScreen() {
   const item = ACCOMMODATIONS.find((a) => a.id === id);
   const room = item?.rooms.find((r) => r.id === roomId);
   const [slide, setSlide] = useState(0);
+  const goBack = useGoBack(item ? `/accommodations/${item.id}` : '/accommodations');
 
   if (!item) return <Navigate to="/accommodations" replace />;
   if (!room) return <Navigate to={`/accommodations/${item.id}`} replace />;
@@ -39,7 +41,7 @@ export function RoomDetailScreen() {
             ))}
           </div>
           <div className="absolute top-3 sm:top-12 left-4 right-4 flex items-center justify-between">
-            <button type="button" aria-label="Retour" onClick={() => navigate(-1)} className="h-10 w-10 rounded-full bg-white/95 shadow-sm flex items-center justify-center text-ink-900">
+            <button type="button" aria-label="Retour" onClick={goBack} className="h-10 w-10 rounded-full bg-white/95 shadow-sm flex items-center justify-center text-ink-900">
               <ArrowLeft size={20} />
             </button>
           </div>

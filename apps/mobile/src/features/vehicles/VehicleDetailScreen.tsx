@@ -5,6 +5,7 @@ import { VEHICLES, formatFCFA } from '@rezho/shared';
 import { Badge, Button, FavoriteButton, Rating } from '@/components/ui';
 import { AssistantFab } from '@/components/layout/AssistantFab';
 import { useAppStore } from '@/store/useAppStore';
+import { useGoBack } from '@/lib/navigation';
 
 export function VehicleDetailScreen() {
   const { id } = useParams();
@@ -14,6 +15,7 @@ export function VehicleDetailScreen() {
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
   const [slide, setSlide] = useState(0);
   const addRecentlyViewed = useAppStore((s) => s.addRecentlyViewed);
+  const goBack = useGoBack('/vehicles');
 
   useEffect(() => {
     if (item) addRecentlyViewed(item.id);
@@ -40,7 +42,7 @@ export function VehicleDetailScreen() {
             ))}
           </div>
           <div className="absolute top-3 sm:top-12 left-4 right-4 flex items-center justify-between">
-            <button type="button" aria-label="Retour" onClick={() => navigate(-1)} className="h-10 w-10 rounded-full bg-white/95 shadow-sm flex items-center justify-center text-ink-900">
+            <button type="button" aria-label="Retour" onClick={goBack} className="h-10 w-10 rounded-full bg-white/95 shadow-sm flex items-center justify-center text-ink-900">
               <ArrowLeft size={20} />
             </button>
             <FavoriteButton active={favorites.includes(item.id)} onToggle={() => toggleFavorite(item.id)} className="!h-10 !w-10" />

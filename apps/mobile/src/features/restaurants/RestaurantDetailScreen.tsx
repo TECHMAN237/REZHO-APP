@@ -5,6 +5,7 @@ import { DISH_CATEGORIES, RESTAURANTS, formatFCFA, type DishCategory } from '@re
 import { Badge, Button, Chip, FavoriteButton, Rating } from '@/components/ui';
 import { AssistantFab } from '@/components/layout/AssistantFab';
 import { LocationMap } from '@/components/cards/LocationMap';
+import { useGoBack } from '@/lib/navigation';
 import { useAppStore } from '@/store/useAppStore';
 
 type Tab = 'menu' | 'infos' | 'reviews';
@@ -23,6 +24,7 @@ export function RestaurantDetailScreen() {
   const [tab, setTab] = useState<Tab>('menu');
   const [category, setCategory] = useState<DishCategory | 'Tous'>('Tous');
   const addRecentlyViewed = useAppStore((s) => s.addRecentlyViewed);
+  const goBack = useGoBack('/restaurants');
 
   useEffect(() => {
     if (item) addRecentlyViewed(item.id);
@@ -37,7 +39,7 @@ export function RestaurantDetailScreen() {
         <div className="relative h-[260px] shrink-0">
           <img src={item.images[0]} alt={item.name} className="h-full w-full object-cover" />
           <div className="absolute top-3 sm:top-12 left-4 right-4 flex items-center justify-between">
-            <button type="button" aria-label="Retour" onClick={() => navigate(-1)} className="h-10 w-10 rounded-full bg-white/95 shadow-sm flex items-center justify-center text-ink-900">
+            <button type="button" aria-label="Retour" onClick={goBack} className="h-10 w-10 rounded-full bg-white/95 shadow-sm flex items-center justify-center text-ink-900">
               <ArrowLeft size={20} />
             </button>
             <FavoriteButton active={favorites.includes(item.id)} onToggle={() => toggleFavorite(item.id)} className="!h-10 !w-10" />

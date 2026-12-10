@@ -4,7 +4,11 @@ import { CalendarDays, MapPin, Phone, Users } from 'lucide-react';
 import { PAYMENT_METHOD_LABEL, formatDate, formatDateRange, formatFCFA, todayISO } from '@rezho/shared';
 import { Button, ConfirmDialog, PaymentBadge, PriceRow, StatusBadge } from '@/components/ui';
 import { Screen } from '@/components/layout/Screen';
+import { useGoBack } from '@/lib/navigation';
 import { useAppStore, useToastStore } from '@/store/useAppStore';
+
+/** Back returns to the bookings list or notifications; when opened right after a booking, it lands on the list (never on the booking flow). */
+const fromBookingsOrNotifications = (prev: string) => prev === '/bookings' || prev === '/notifications';
 
 export function BookingDetailScreen() {
   const { id } = useParams();
@@ -12,6 +16,7 @@ export function BookingDetailScreen() {
   const cancelBooking = useAppStore((s) => s.cancelBooking);
   const show = useToastStore((s) => s.show);
   const [confirm, setConfirm] = useState(false);
+  const goBack = useGoBack('/bookings', fromBookingsOrNotifications);
 
   if (!booking) return <Navigate to="/bookings" replace />;
 
@@ -21,7 +26,7 @@ export function BookingDetailScreen() {
   return (
     <div className="relative flex flex-col flex-1 min-h-0">
       <Screen
-        topBar={{ back: '/bookings', title: `Réservation ${booking.ref}` }}
+        topBar={{ back: '/bookings', onBack: goBack, title: `Réservation ${booking.ref}` }}
         footer={
           cancellable ? (
             <Button full size="lg" variant="danger" onClick={() => setConfirm(true)}>

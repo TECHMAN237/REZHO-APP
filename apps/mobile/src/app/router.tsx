@@ -1,6 +1,7 @@
 import { Navigate, Outlet, createBrowserRouter, useLocation } from 'react-router-dom';
 import { PhoneFrame } from '@/components/layout/PhoneFrame';
 import { useAppStore } from '@/store/useAppStore';
+import { useTrackHistory } from '@/lib/navigation';
 import { SplashScreen } from '@/features/splash/SplashScreen';
 import { OnboardingScreen } from '@/features/onboarding/OnboardingScreen';
 import { LoginScreen } from '@/features/auth/LoginScreen';
@@ -34,6 +35,7 @@ import { AssistantScreen } from '@/features/assistant/AssistantScreen';
 const DARK_STATUS_ROUTES = [/^\/$/, /^\/home$/, /^\/onboarding/, /^\/(accommodations|restaurants|vehicles)\/[^/]+$/, /^\/accommodations\/[^/]+\/rooms\/[^/]+$/];
 
 function Shell() {
+  useTrackHistory();
   const { pathname } = useLocation();
   const dark = DARK_STATUS_ROUTES.some((r) => r.test(pathname));
   return (

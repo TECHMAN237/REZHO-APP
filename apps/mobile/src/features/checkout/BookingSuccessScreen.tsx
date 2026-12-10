@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { CalendarDays, Check, Copy, MapPin } from 'lucide-react';
 import { formatDateRange } from '@rezho/shared';
 import { Button } from '@/components/ui';
+import { useReturnTo } from '@/lib/navigation';
 import { useAppStore, useToastStore } from '@/store/useAppStore';
 
 const CONFETTI = [
@@ -21,6 +22,8 @@ export function BookingSuccessScreen() {
   const booking = useAppStore((s) => s.bookings.find((b) => b.id === id));
   const show = useToastStore((s) => s.show);
   const [copied, setCopied] = useState(false);
+  const navigate = useNavigate();
+  const returnTo = useReturnTo();
 
   if (!booking) return <Navigate to="/bookings" replace />;
 
@@ -82,17 +85,14 @@ export function BookingSuccessScreen() {
           </div>
         </div>
 
+        {/* Both exits leave the booking flow: its pages are not kept behind the next screen. */}
         <div className="mt-6 w-full space-y-2.5">
-          <Link to={`/bookings/${booking.id}`} className="block">
-            <Button full size="lg">
-              Voir ma réservation
-            </Button>
-          </Link>
-          <Link to="/home" className="block">
-            <Button full size="lg" variant="outline">
-              Retour à l’accueil
-            </Button>
-          </Link>
+          <Button full size="lg" onClick={() => navigate(`/bookings/${booking.id}`, { replace: true })}>
+            Voir ma réservation
+          </Button>
+          <Button full size="lg" variant="outline" onClick={() => returnTo('/home')}>
+            Retour à l’accueil
+          </Button>
         </div>
       </div>
     </div>

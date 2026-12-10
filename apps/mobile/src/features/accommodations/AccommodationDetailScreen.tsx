@@ -7,6 +7,7 @@ import { RoomQuickDetails } from '@/components/cards/QuickDetails';
 import { LocationMap } from '@/components/cards/LocationMap';
 import { AssistantFab } from '@/components/layout/AssistantFab';
 import { AMENITY_ICON } from '@/lib/amenities';
+import { useGoBack } from '@/lib/navigation';
 import { useAppStore } from '@/store/useAppStore';
 
 const REVIEWS = [
@@ -26,12 +27,21 @@ export function AccommodationDetailScreen() {
   const addRecentlyViewed = useAppStore((s) => s.addRecentlyViewed);
   const [tab, setTab] = useState<Tab>('details');
   const [slide, setSlide] = useState(0);
+  const goBack = useGoBack('/accommodations');
 
   useEffect(() => {
     if (item) addRecentlyViewed(item.id);
   }, [item, addRecentlyViewed]);
 
   if (!item) return <Navigate to="/accommodations" replace />;
+
+  /**
+   * Hotels and guesthouses are booked room by room: no "Réserver" bar here — the guest opens
+   * a room ("Voir plus") and books it from the room page. Apartments and houses are booked
+   * directly from this page.
+   */
+  const bookByRoom = item.type === 'hotel' || item.type === 'guesthouse';
+  const fromPrice = Math.min(...item.rooms.map((r) => r.pricePerNight));
 
   const onScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
@@ -41,14 +51,14 @@ export function AccommodationDetailScreen() {
   return (
     <div className="relative flex flex-col flex-1 min-h-0 bg-brand-50 screen-in">
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-20">
-        <div className="relative h-[300px] shrink-0">
+        <div className="relative h-[300px] shrink-0 bg-ink-100">
           <div className="flex h-full w-full overflow-x-auto snap-x snap-mandatory no-scrollbar" onScroll={onScroll} aria-label="Galerie photos">
             {item.images.map((src, i) => (
               <img key={src} src={src} alt={`${item.name} photo ${i + 1}`} className="h-full w-full shrink-0 snap-center object-cover" loading={i === 0 ? 'eager' : 'lazy'} />
             ))}
           </div>
           <div className="absolute top-3 sm:top-12 left-4 right-4 flex items-center justify-between">
-            <button type="button" aria-label="Retour" onClick={() => navigate(-1)} className="h-10 w-10 rounded-full bg-white/95 shadow-sm flex items-center justify-center text-ink-900">
+            <button type="button" aria-label="Retour" onClick={goBack} className="h-10 w-10 rounded-full bg-white/95 shadow-sm flex items-center justify-center text-ink-900">
               <ArrowLeft size={20} />
             </button>
             <FavoriteButton active={favorites.includes(item.id)} onToggle={() => toggleFavorite(item.id)} className="!h-10 !w-10" />
@@ -66,6 +76,11 @@ export function AccommodationDetailScreen() {
               <MapPin size={13} /> {item.city} · {item.distanceKm.toFixed(1).replace('.', ',')} km
             </span>
           </div>
+          {bookByRoom && (
+            <p className="mt-2 text-[13px] text-ink-700">
+              À partir de <span className="font-extrabold text-brand-700">{formatFCFA(fromPrice)}</span> / nuit
+            </p>
+          )}
 
           <div className="mt-4 flex gap-2 rounded-full bg-white p-1 shadow-card" role="tablist">
             {(
@@ -102,7 +117,10 @@ export function AccommodationDetailScreen() {
                 })}
               </div>
 
-              <h2 className="mt-5 mb-2 text-[14px] font-bold text-ink-900">Chambres disponibles</h2>
+              <h2 className="mt-5 text-[14px] font-bold text-ink-900">{bookByRoom ? 'Chambres disponibles' : 'Logements disponibles'}</h2>
+              <p className="mb-2 mt-0.5 text-[11.5px] text-ink-500">
+                {bookByRoom ? 'Ouvrez une chambre avec « Voir plus » pour la réserver.' : 'Réservez avec le bouton en bas de l’écran · « Voir plus » pour tous les détails.'}
+              </p>
               <ul className="space-y-2.5">
                 {item.rooms.map((r) => (
                   <li key={r.id}>
@@ -111,7 +129,7 @@ export function AccommodationDetailScreen() {
                       moreTo={`/accommodations/${item.id}/rooms/${r.id}`}
                       details={<RoomQuickDetails accommodation={item} room={r} />}
                     >
-                      <img src={r.image} alt="" className="h-16 w-16 shrink-0 rounded-[10px] object-cover" loading="lazy" />
+                      <img src={r.image} alt="" className="h-16 w-16 shrink-0 rounded-[10px] bg-ink-100 object-cover" loading="lazy" />
                       <div className="flex-1 min-w-0">
                         <p className="text-[13px] font-bold text-ink-900 truncate">{r.name}</p>
                         <p className="flex items-center gap-1 text-[11px] text-ink-500">
@@ -207,16 +225,18 @@ export function AccommodationDetailScreen() {
         </div>
       </div>
 
-      <div className="shrink-0 border-t border-ink-100 bg-white px-4 pt-3 pb-4 flex items-center gap-4">
-        <div>
-          <p className="text-[18px] font-extrabold text-ink-900 leading-none">{formatFCFA(item.pricePerNight)}</p>
-          <p className="text-[11px] text-ink-500 mt-0.5">/ nuit</p>
+      {!bookByRoom && (
+        <div className="shrink-0 border-t border-ink-100 bg-white px-4 pt-3 pb-4 flex items-center gap-4">
+          <div>
+            <p className="text-[18px] font-extrabold text-ink-900 leading-none">{formatFCFA(item.pricePerNight)}</p>
+            <p className="text-[11px] text-ink-500 mt-0.5">/ nuit</p>
+          </div>
+          <Button size="lg" className="flex-1" onClick={() => navigate(`/booking/accommodation/${item.id}`)}>
+            Réserver
+          </Button>
         </div>
-        <Button size="lg" className="flex-1" onClick={() => navigate(`/booking/accommodation/${item.id}`)}>
-          Réserver
-        </Button>
-      </div>
-      <AssistantFab withNav={false} />
+      )}
+      {bookByRoom ? <AssistantFab bottom={20} /> : <AssistantFab withNav={false} />}
     </div>
   );
 }

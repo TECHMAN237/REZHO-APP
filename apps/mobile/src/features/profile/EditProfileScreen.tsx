@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Camera, Mail, MapPin, Phone, User } from 'lucide-react';
 import { CITIES, isValidEmail, isValidPhone, type City } from '@rezho/shared';
 import { Avatar, Button, Input, Select } from '@/components/ui';
 import { Screen } from '@/components/layout/Screen';
+import { useGoBack } from '@/lib/navigation';
 import { useAppStore, useToastStore } from '@/store/useAppStore';
 
 export function EditProfileScreen() {
-  const navigate = useNavigate();
+  // After saving, return to the profile instead of stacking another profile page.
+  const goBack = useGoBack('/profile');
   const user = useAppStore((s) => s.user);
   const updateProfile = useAppStore((s) => s.updateProfile);
   const show = useToastStore((s) => s.show);
@@ -28,7 +29,7 @@ export function EditProfileScreen() {
       updateProfile({ name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), city: form.city });
       setLoading(false);
       show('Profil mis à jour.');
-      navigate('/profile');
+      goBack();
     }, 600);
   };
 
