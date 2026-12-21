@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, BedDouble, Bell, Car, Heart, Search, Sparkles, Star, UtensilsCrossed, type LucideIcon } from 'lucide-react';
-import { ACCOMMODATIONS, IMG, RESTAURANTS, VEHICLES } from '@rezho/shared';
+import { ArrowRight, BedDouble, Bell, Car, ChevronDown, Heart, MapPin, Search, Sparkles, Star, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import { ACCOMMODATIONS, CITIES, IMG, RESTAURANTS, VEHICLES, type City } from '@rezho/shared';
 import { Avatar, SectionHeader } from '@/components/ui';
+import { LogoInline } from '@/components/Logo';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { AssistantFab } from '@/components/layout/AssistantFab';
 import { catalogItem, type CatalogCardItem, type CatalogKind } from '@/components/cards/QuickDetails';
 import { useAppStore } from '@/store/useAppStore';
 import { PopularCarousel, type PopularItem } from './PopularCarousel';
 import { DiscoverCarousel } from './DiscoverCarousel';
+import { DestinationCarousel } from './DestinationCarousel';
 
 type Category = 'all' | CatalogKind;
 
@@ -74,7 +76,17 @@ function RoundArrow({ to, label }: { to: string; label: string }) {
 }
 
 /** Square photo cards in a horizontal rail (recently viewed, best offers of a category). */
-function ItemRail({ items, favorites, onToggleFavorite }: { items: CatalogCardItem[]; favorites: string[]; onToggleFavorite: (id: string) => void }) {
+function ItemRail({
+  items,
+  favorites,
+  onToggleFavorite,
+  imageRadiusClass = 'rounded-[18px]',
+}: {
+  items: CatalogCardItem[];
+  favorites: string[];
+  onToggleFavorite: (id: string) => void;
+  imageRadiusClass?: string;
+}) {
   return (
     <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto no-scrollbar scroll-px-4 px-4">
       {items.map((it) => {
@@ -82,13 +94,13 @@ function ItemRail({ items, favorites, onToggleFavorite }: { items: CatalogCardIt
         return (
           <li key={it.id} className="relative w-[138px] shrink-0 snap-start">
             <Link to={it.to} className="group block">
-              <div className="h-[138px] overflow-hidden rounded-[18px] bg-ink-100">
+              <div className={`h-[138px] overflow-hidden ${imageRadiusClass} bg-ink-100`}>
                 <img src={it.image} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
               </div>
               <p className="mt-2 truncate text-[14px] font-semibold text-ink-900">{it.name}</p>
               <p className="flex items-center gap-1 truncate text-[12.5px] text-ink-500">
                 {it.city} ·
-                <Star size={11} className="fill-ink-900 text-ink-900" aria-hidden="true" />
+                <Star size={11} className="fill-star text-star" aria-hidden="true" />
                 <span className="text-ink-700">{it.rating.toFixed(1)}</span>
               </p>
             </Link>
@@ -117,16 +129,26 @@ export function HomeScreen() {
   const bookings = useAppStore((s) => s.bookings);
   const upcoming = bookings.filter((b) => b.status === 'confirmed' || b.status === 'ongoing').length;
   const [category, setCategory] = useState<Category>('all');
+  const [searchCity, setSearchCity] = useState<City | 'all'>('all');
   const current = CATEGORIES.find((c) => c.key === category)!;
 
   const recent = useMemo(() => toCards(recentlyViewed), [recentlyViewed]);
+
+  const buildSearchUrl = () => {
+    const p = new URLSearchParams();
+    if (category !== 'all') p.set('kind', category);
+    if (searchCity !== 'all') p.set('city', searchCity);
+    const qs = p.toString();
+    return qs ? `/search?${qs}` : '/search';
+  };
+
+  const withCity = (path: string) => (searchCity === 'all' ? path : `${path}?city=${encodeURIComponent(searchCity)}`);
 
   return (
     <div className="relative flex flex-col flex-1 min-h-0 bg-brand-900 screen-in">
       <header className="shrink-0 px-4 pt-3 sm:pt-12 pb-4 flex items-center gap-3 text-white">
         <div className="flex-1 min-w-0">
-          <p className="text-[12px] text-white/70">Bonjour,</p>
-          <h1 className="text-[17px] font-extrabold truncate">{user.name} 👋</h1>
+          <LogoInline size={26} variant="light" />
         </div>
         <Link
           to="/notifications"
@@ -145,22 +167,36 @@ export function HomeScreen() {
           own border-radius is not reliably painted by mobile browsers. */}
       <div aria-hidden="true" className="h-2 shrink-0 rounded-t-[28px] bg-white" />
       <main className="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-white px-4 pb-28">
-        {/* 1. Popular offers — first thing on screen */}
-        <section className="mt-3">
-          <SectionHeader title="Offres populaires" to="/search" />
-          <PopularCarousel items={POPULAR} favorites={favorites} onToggleFavorite={toggleFavorite} interval={3000} />
-        </section>
-
-        {/* 2. Search + categories */}
-        <section className="mt-5" aria-label="Rechercher">
-          <button
-            type="button"
-            onClick={() => navigate(category === 'all' ? '/search' : `/search?kind=${category}`)}
-            className="flex h-[56px] w-full items-center justify-center gap-2.5 rounded-full border border-ink-100 bg-white text-[15px] font-semibold text-ink-900 shadow-[0_4px_18px_rgba(15,26,20,0.12)] transition-shadow hover:shadow-[0_6px_22px_rgba(15,26,20,0.16)]"
-          >
-            <Search size={18} strokeWidth={2.4} />
-            Commencer votre recherche
-          </button>
+        {/* 1. Search bar (with city dropdown filter) + categories + services — first thing on screen */}
+        <section className="mt-3" aria-label="Rechercher">
+          <div className="flex h-[54px] w-full items-center rounded-full border border-ink-100 bg-white pl-3 pr-1.5 shadow-[0_4px_18px_rgba(15,26,20,0.12)] transition-shadow focus-within:shadow-[0_6px_22px_rgba(15,26,20,0.16)]">
+            <button
+              type="button"
+              onClick={() => navigate(buildSearchUrl())}
+              className="flex flex-1 min-w-0 items-center gap-2.5 text-left text-[14px] font-semibold text-ink-900"
+            >
+              <Search size={18} strokeWidth={2.4} className="shrink-0 text-brand-700" />
+              <span className="truncate">Commencer votre recherche</span>
+            </button>
+            <div className="mx-1.5 h-6 w-px bg-ink-200 shrink-0" aria-hidden="true" />
+            <label className="relative flex shrink-0 items-center">
+              <MapPin size={13} className="pointer-events-none absolute left-2.5 text-brand-700" />
+              <select
+                aria-label="Choisir la ville de recherche"
+                value={searchCity}
+                onChange={(e) => setSearchCity(e.target.value as City | 'all')}
+                className="h-9 max-w-[116px] appearance-none rounded-full bg-brand-50 pl-7 pr-6 text-[12px] font-bold text-brand-900 focus:outline-none focus:ring-2 focus:ring-brand-600"
+              >
+                <option value="all">Villes</option>
+                {CITIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={13} className="pointer-events-none absolute right-2 text-brand-800" />
+            </label>
+          </div>
 
           <div className="-mx-4 mt-4 flex gap-2.5 overflow-x-auto no-scrollbar px-4 pb-2 pt-0.5" role="group" aria-label="Catégories">
             {CATEGORIES.map((c) => {
@@ -184,14 +220,14 @@ export function HomeScreen() {
             })}
           </div>
 
-          {/* 3. "Tous" → the three services to book; a category → its best offers */}
+          {/* "Tous" → the three services to book; a category → its best offers */}
           <div className="mt-4 screen-in" key={category}>
             {category === 'all' ? (
               <>
                 <h2 className="mb-3 text-[15px] font-bold text-ink-900">Nos services</h2>
                 <div className="grid grid-cols-3 gap-3">
                   {SERVICES.map(({ to, label, cta, image, icon: Icon }) => (
-                    <Link key={to} to={to} className="group flex flex-col overflow-hidden rounded-[18px] bg-white shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
+                    <Link key={to} to={withCity(to)} className="group flex flex-col overflow-hidden rounded-[18px] bg-white shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
                       <div className="relative h-[84px] bg-ink-100">
                         <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
                         <span className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-[9px] bg-white/95 text-brand-700 shadow-card">
@@ -212,7 +248,7 @@ export function HomeScreen() {
               <>
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-[15px] font-bold text-ink-900">{current.railTitle}</h2>
-                  <RoundArrow to={current.list} label={`Voir tout : ${current.label}`} />
+                  <RoundArrow to={withCity(current.list)} label={`Voir tout : ${current.label}`} />
                 </div>
                 <ItemRail items={TOP_BY_KIND[category]} favorites={favorites} onToggleFavorite={toggleFavorite} />
               </>
@@ -220,15 +256,35 @@ export function HomeScreen() {
           </div>
         </section>
 
-        {/* 4. Discover — major events in Douala, Yaoundé and Kribi */}
-        <section className="mt-6" aria-labelledby="discover-title">
-          <div className="mb-3">
-            <h2 id="discover-title" className="text-[15px] font-bold text-ink-900">
-              Découvrir
-            </h2>
-            <p className="text-[12px] text-ink-500">Les grands événements à Douala, Yaoundé et Kribi</p>
+        {/* 2. Popular offers */}
+        <section className="mt-6">
+          <SectionHeader title="Offres populaires" to={buildSearchUrl()} />
+          <PopularCarousel items={POPULAR} favorites={favorites} onToggleFavorite={toggleFavorite} interval={3000} />
+        </section>
+
+        {/* 3. Expérience — major events & Day/Night hotspots */}
+        <section className="mt-6" aria-labelledby="experience-title">
+          <div className="mb-3 flex items-center justify-between">
+            <div>
+              <h2 id="experience-title" className="text-[15px] font-bold text-ink-900">
+                Expérience
+              </h2>
+              <p className="text-[12px] text-ink-500">Sorties Day & Night et grands événements</p>
+            </div>
+            <RoundArrow to="/experiences" label="Voir toutes les expériences" />
           </div>
           <DiscoverCarousel interval={3000} />
+        </section>
+
+        {/* 4. Destination — tourist places in Cameroon */}
+        <section className="mt-6" aria-labelledby="destination-title">
+          <div className="mb-3">
+            <h2 id="destination-title" className="text-[15px] font-bold text-ink-900">
+              Destination
+            </h2>
+            <p className="text-[12px] text-ink-500">Les endroits touristiques incontournables au Cameroun</p>
+          </div>
+          <DestinationCarousel interval={3500} />
         </section>
 
         {/* 5. Advertising — golden "offer" treatment */}
@@ -263,7 +319,12 @@ export function HomeScreen() {
             </h2>
             <RoundArrow to="/search" label="Tout rechercher" />
           </div>
-          <ItemRail items={recent.length > 0 ? recent : SUGGESTED} favorites={favorites} onToggleFavorite={toggleFavorite} />
+          <ItemRail
+            items={recent.length > 0 ? recent : SUGGESTED}
+            favorites={favorites}
+            onToggleFavorite={toggleFavorite}
+            imageRadiusClass="rounded-[10px]"
+          />
         </section>
       </main>
 

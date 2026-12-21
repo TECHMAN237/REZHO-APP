@@ -2,8 +2,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronDown, Fuel, MapPin, SearchX, Settings2, SlidersHorizontal, Users } from 'lucide-react';
 import { CITIES, VEHICLES, VEHICLE_TYPES, formatFCFA, matches, type City, type Transmission, type VehicleType } from '@rezho/shared';
-import { Badge, BottomSheet, Button, Chip, EmptyState, ExpandableCard, FavoriteButton, Rating, Select } from '@/components/ui';
-import { VehicleQuickDetails } from '@/components/cards/QuickDetails';
+import { Badge, BottomSheet, Button, Chip, EmptyState, FavoriteButton, ListingCard, Rating, Select } from '@/components/ui';
 import { Screen } from '@/components/layout/Screen';
 import { AssistantFab } from '@/components/layout/AssistantFab';
 import { useAppStore } from '@/store/useAppStore';
@@ -93,50 +92,44 @@ export function VehicleListScreen() {
         {list.length === 0 ? (
           <EmptyState icon={<SearchX size={28} />} title="Aucun véhicule trouvé" text="Modifiez vos filtres ou choisissez une autre ville." />
         ) : (
-          <ul className="space-y-3 pb-20">
+          <ul className="space-y-4 pb-20">
             {list.map((v) => (
               <li key={v.id}>
-                <ExpandableCard
+                <ListingCard
                   title={v.name}
+                  images={v.images}
                   moreTo={`/vehicles/${v.id}`}
-                  details={<VehicleQuickDetails item={v} />}
-                  media={
-                    <div className="relative h-[150px] bg-ink-100">
-                      <img src={v.images[0]} alt="" className="h-full w-full object-cover" loading="lazy" />
-                      <FavoriteButton active={favorites.includes(v.id)} onToggle={() => toggleFavorite(v.id)} className="absolute top-2 right-2" />
-                      <span className="absolute left-2 top-2">
-                        <Badge tone={v.available ? 'success' : 'danger'}>{v.available ? 'Disponible' : 'Indisponible'}</Badge>
-                      </span>
-                    </div>
-                  }
-                >
-                  <div className="flex-1 min-w-0 px-0.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[14px] font-bold text-ink-900 truncate">{v.name}</p>
-                      <Badge tone="neutral">{v.type}</Badge>
-                    </div>
-                    <div className="mt-0.5 flex items-center justify-between text-[11px] text-ink-500">
-                      <Rating value={v.rating} count={v.reviews} />
-                      <span className="flex items-center gap-1">
-                        <MapPin size={12} /> {v.city}
-                      </span>
-                    </div>
-                    <div className="mt-2 flex items-center gap-3 text-[11px] text-ink-700">
-                      <span className="flex items-center gap-1">
-                        <Settings2 size={12} /> {v.transmission}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Fuel size={12} /> {v.fuel}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Users size={12} /> {v.seats} places
-                      </span>
-                    </div>
-                    <p className="mt-2 text-[14px] font-bold text-brand-700">
+                  topLeft={<Badge tone={v.available ? 'success' : 'danger'}>{v.available ? 'Disponible' : 'Indisponible'}</Badge>}
+                  topRight={<FavoriteButton active={favorites.includes(v.id)} onToggle={() => toggleFavorite(v.id)} />}
+                  footerLeft={
+                    <p className="text-[14px] font-bold text-brand-700">
                       {formatFCFA(v.pricePerDay)} <span className="text-[11px] font-medium text-ink-500">/ jour</span>
                     </p>
+                  }
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[15px] font-bold text-ink-900 truncate">{v.name}</p>
+                    <Badge tone="neutral">{v.type}</Badge>
                   </div>
-                </ExpandableCard>
+                  <div className="mt-0.5 flex items-center justify-between text-[11.5px] text-ink-500">
+                    <Rating value={v.rating} count={v.reviews} />
+                    <span className="flex items-center gap-1">
+                      <MapPin size={12} /> {v.city}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex items-center gap-3 text-[11px] text-ink-700">
+                    <span className="flex items-center gap-1">
+                      <Settings2 size={12} /> {v.transmission}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Fuel size={12} /> {v.fuel}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Users size={12} /> {v.seats} places
+                    </span>
+                  </div>
+                  <p className="mt-2 clamp-2 text-[12px] leading-relaxed text-ink-700">{v.description}</p>
+                </ListingCard>
               </li>
             ))}
           </ul>

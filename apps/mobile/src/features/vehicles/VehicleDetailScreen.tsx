@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, Check, Fuel, Gauge, MapPin, Palette, Settings2, ShieldCheck, Users } from 'lucide-react';
+import { ArrowLeft, Calendar, Car, Check, Fuel, Gauge, MapPin, Palette, Settings2, ShieldCheck, Users } from 'lucide-react';
 import { VEHICLES, formatFCFA } from '@rezho/shared';
 import { Badge, Button, FavoriteButton, Rating } from '@/components/ui';
+import { LocationMap } from '@/components/cards/LocationMap';
 import { AssistantFab } from '@/components/layout/AssistantFab';
 import { useAppStore } from '@/store/useAppStore';
 import { useGoBack } from '@/lib/navigation';
@@ -108,6 +109,19 @@ export function VehicleDetailScreen() {
               </p>
             )}
           </div>
+
+          <section className="mt-6" aria-labelledby="vehicle-location-title">
+            <h2 id="vehicle-location-title" className="mb-2 text-[14px] font-bold text-ink-900">
+              Localisation & à proximité
+            </h2>
+            <LocationMap
+              name={item.agency}
+              address={`${item.agency}, ${item.city}`}
+              city={item.city}
+              icon={Car}
+              currentKind="vehicle"
+            />
+          </section>
         </div>
       </div>
 

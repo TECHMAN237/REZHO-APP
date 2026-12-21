@@ -31,6 +31,7 @@ import { NotificationsScreen } from '@/features/profile/NotificationsScreen';
 import { HelpScreen } from '@/features/profile/HelpScreen';
 import { PaymentMethodsScreen } from '@/features/profile/PaymentMethodsScreen';
 import { AssistantScreen } from '@/features/assistant/AssistantScreen';
+import { ExperiencesScreen } from '@/features/experiences/ExperiencesScreen';
 
 const DARK_STATUS_ROUTES = [/^\/$/, /^\/home$/, /^\/onboarding/, /^\/(accommodations|restaurants|vehicles)\/[^/]+$/, /^\/accommodations\/[^/]+\/rooms\/[^/]+$/];
 
@@ -93,6 +94,7 @@ export const router = createBrowserRouter([
           { path: '/profile/help', element: <HelpScreen /> },
           { path: '/notifications', element: <NotificationsScreen /> },
           { path: '/assistant', element: <AssistantScreen /> },
+          { path: '/experiences', element: <ExperiencesScreen /> },
         ],
       },
       { path: '*', element: <NotFound /> },

@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, BedDouble, Check, ChevronRight, Clock, Maximize2, Users } from 'lucide-react';
 import { ACCOMMODATIONS, AMENITY_LABEL, formatFCFA } from '@rezho/shared';
 import { Button, Rating } from '@/components/ui';
+import { LocationMap } from '@/components/cards/LocationMap';
 import { AMENITY_ICON } from '@/lib/amenities';
 import { getRoomDetails } from '@/lib/rooms';
 import { useGoBack } from '@/lib/navigation';
@@ -133,6 +134,20 @@ export function RoomDetailScreen() {
               </ul>
             </>
           )}
+
+          <section className="mt-6" aria-labelledby="room-location-title">
+            <h2 id="room-location-title" className="mb-2 text-[14px] font-bold text-ink-900">
+              Localisation & à proximité
+            </h2>
+            <LocationMap
+              name={item.name}
+              address={item.address}
+              city={item.city}
+              distanceKm={item.distanceKm}
+              icon={BedDouble}
+              currentKind="accommodation"
+            />
+          </section>
         </div>
       </div>
 

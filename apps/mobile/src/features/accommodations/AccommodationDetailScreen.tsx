@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, BedDouble, MapPin, Star, Check } from 'lucide-react';
 import { ACCOMMODATIONS, AMENITY_LABEL, formatFCFA } from '@rezho/shared';
-import { Button, ExpandableCard, FavoriteButton, Rating } from '@/components/ui';
-import { RoomQuickDetails } from '@/components/cards/QuickDetails';
+import { Button, FavoriteButton, ListingCard, Rating } from '@/components/ui';
 import { LocationMap } from '@/components/cards/LocationMap';
 import { AssistantFab } from '@/components/layout/AssistantFab';
 import { AMENITY_ICON } from '@/lib/amenities';
+import { getRoomDetails } from '@/lib/rooms';
 import { useGoBack } from '@/lib/navigation';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -121,27 +121,30 @@ export function AccommodationDetailScreen() {
               <p className="mb-2 mt-0.5 text-[11.5px] text-ink-500">
                 {bookByRoom ? 'Ouvrez une chambre avec « Voir plus » pour la réserver.' : 'Réservez avec le bouton en bas de l’écran · « Voir plus » pour tous les détails.'}
               </p>
-              <ul className="space-y-2.5">
-                {item.rooms.map((r) => (
-                  <li key={r.id}>
-                    <ExpandableCard
-                      title={r.name}
-                      moreTo={`/accommodations/${item.id}/rooms/${r.id}`}
-                      details={<RoomQuickDetails accommodation={item} room={r} />}
-                    >
-                      <img src={r.image} alt="" className="h-16 w-16 shrink-0 rounded-[10px] bg-ink-100 object-cover" loading="lazy" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-bold text-ink-900 truncate">{r.name}</p>
-                        <p className="flex items-center gap-1 text-[11px] text-ink-500">
-                          <BedDouble size={12} /> {r.bed} · {r.capacity} pers.
+              <ul className="space-y-4">
+                {item.rooms.map((r) => {
+                  const roomInfo = getRoomDetails(item, r);
+                  return (
+                    <li key={r.id}>
+                      <ListingCard
+                        title={r.name}
+                        images={roomInfo.images}
+                        moreTo={`/accommodations/${item.id}/rooms/${r.id}`}
+                        footerLeft={
+                          <p className="text-[14px] font-bold text-brand-700">
+                            {formatFCFA(r.pricePerNight)} <span className="text-[11px] font-medium text-ink-500">/ nuit</span>
+                          </p>
+                        }
+                      >
+                        <p className="text-[15px] font-bold text-ink-900 truncate">{r.name}</p>
+                        <p className="mt-0.5 flex items-center gap-1 text-[11.5px] text-ink-500">
+                          <BedDouble size={12} /> {r.bed}
                         </p>
-                        <p className="mt-1 text-[13px] font-bold text-brand-700">
-                          {formatFCFA(r.pricePerNight)} <span className="text-[10px] font-medium text-ink-500">/ nuit</span>
-                        </p>
-                      </div>
-                    </ExpandableCard>
-                  </li>
-                ))}
+                        <p className="mt-2 clamp-2 text-[12px] leading-relaxed text-ink-700">{roomInfo.description}</p>
+                      </ListingCard>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}
@@ -220,7 +223,7 @@ export function AccommodationDetailScreen() {
             <h2 id="location-title" className="mb-2 text-[14px] font-bold text-ink-900">
               Localisation
             </h2>
-            <LocationMap name={item.name} address={item.address} city={item.city} distanceKm={item.distanceKm} icon={BedDouble} />
+            <LocationMap name={item.name} address={item.address} city={item.city} distanceKm={item.distanceKm} icon={BedDouble} currentKind="accommodation" />
           </section>
         </div>
       </div>

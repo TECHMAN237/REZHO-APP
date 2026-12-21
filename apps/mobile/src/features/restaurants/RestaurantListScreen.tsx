@@ -2,8 +2,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronDown, Clock, MapPin, SearchX, SlidersHorizontal } from 'lucide-react';
 import { CITIES, RESTAURANTS, formatFCFA, matches, type City } from '@rezho/shared';
-import { BottomSheet, Button, Chip, EmptyState, ExpandableCard, FavoriteButton, Rating, Select } from '@/components/ui';
-import { RestaurantQuickDetails } from '@/components/cards/QuickDetails';
+import { BottomSheet, Button, Chip, EmptyState, FavoriteButton, ListingCard, Rating, Select } from '@/components/ui';
 import { Screen } from '@/components/layout/Screen';
 import { AssistantFab } from '@/components/layout/AssistantFab';
 import { useAppStore } from '@/store/useAppStore';
@@ -92,42 +91,42 @@ export function RestaurantListScreen() {
         {list.length === 0 ? (
           <EmptyState icon={<SearchX size={28} />} title="Aucun restaurant trouvé" text="Essayez une autre cuisine ou une autre ville." />
         ) : (
-          <ul className="space-y-3 pb-20">
+          <ul className="space-y-4 pb-20">
             {list.map((r) => (
               <li key={r.id}>
-                <ExpandableCard
+                <ListingCard
                   title={r.name}
+                  images={r.images}
                   moreTo={`/restaurants/${r.id}`}
-                  details={<RestaurantQuickDetails item={r} />}
-                  media={
-                    <div className="relative h-[130px] bg-ink-100">
-                      <img src={r.images[0]} alt="" className="h-full w-full object-cover" loading="lazy" />
-                      <FavoriteButton active={favorites.includes(r.id)} onToggle={() => toggleFavorite(r.id)} className="absolute top-2 right-2" />
-                      <span className="absolute left-2 bottom-2 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-ink-900">{r.cuisine}</span>
-                    </div>
+                  topLeft={
+                    <span className="rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-ink-900 shadow-sm">
+                      {r.cuisine}
+                    </span>
+                  }
+                  topRight={<FavoriteButton active={favorites.includes(r.id)} onToggle={() => toggleFavorite(r.id)} />}
+                  footerLeft={
+                    <p className="text-[13px] font-bold text-brand-700">
+                      env. {formatFCFA(r.avgPrice)} <span className="text-[11px] font-medium text-ink-500">/ pers.</span>
+                    </p>
                   }
                 >
-                  <div className="flex-1 min-w-0 px-0.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[14px] font-bold text-ink-900 truncate">{r.name}</p>
-                      <span className="text-[11px] font-bold text-ink-700" aria-label={`Gamme de prix ${r.priceLevel} sur 3`}>
-                        {'€'.repeat(r.priceLevel)}
-                      </span>
-                    </div>
-                    <div className="mt-0.5 flex items-center justify-between text-[11px] text-ink-500">
-                      <Rating value={r.rating} count={r.reviews} />
-                      <span className="flex items-center gap-1">
-                        <MapPin size={12} /> {r.city} · {r.distanceKm.toFixed(1).replace('.', ',')} km
-                      </span>
-                    </div>
-                    <div className="mt-1.5 flex items-center justify-between text-[11px]">
-                      <span className="flex items-center gap-1 text-ink-500">
-                        <Clock size={12} /> {r.openingHours}
-                      </span>
-                      <span className="font-bold text-brand-700">env. {formatFCFA(r.avgPrice)} / pers.</span>
-                    </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[15px] font-bold text-ink-900 truncate">{r.name}</p>
+                    <span className="text-[11px] font-bold text-ink-700" aria-label={`Gamme de prix ${r.priceLevel} sur 3`}>
+                      {'€'.repeat(r.priceLevel)}
+                    </span>
                   </div>
-                </ExpandableCard>
+                  <div className="mt-0.5 flex items-center justify-between text-[11.5px] text-ink-500">
+                    <Rating value={r.rating} count={r.reviews} />
+                    <span className="flex items-center gap-1">
+                      <MapPin size={12} /> {r.city} · {r.distanceKm.toFixed(1).replace('.', ',')} km
+                    </span>
+                  </div>
+                  <p className="mt-1 flex items-center gap-1 text-[11px] text-ink-500">
+                    <Clock size={12} /> {r.openingHours}
+                  </p>
+                  <p className="mt-2 clamp-2 text-[12px] leading-relaxed text-ink-700">{r.description}</p>
+                </ListingCard>
               </li>
             ))}
           </ul>

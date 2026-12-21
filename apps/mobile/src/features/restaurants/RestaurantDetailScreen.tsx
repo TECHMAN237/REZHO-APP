@@ -163,7 +163,7 @@ export function RestaurantDetailScreen() {
             <h2 id="location-title" className="mb-2 text-[14px] font-bold text-ink-900">
               Localisation
             </h2>
-            <LocationMap name={item.name} address={item.address} city={item.city} distanceKm={item.distanceKm} icon={UtensilsCrossed} />
+            <LocationMap name={item.name} address={item.address} city={item.city} distanceKm={item.distanceKm} icon={UtensilsCrossed} currentKind="restaurant" />
           </section>
         </div>
       </div>
