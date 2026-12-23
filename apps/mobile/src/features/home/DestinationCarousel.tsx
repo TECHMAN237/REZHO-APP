@@ -1,45 +1,32 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, MapPin, Mountain } from 'lucide-react';
-import { AutoSlider } from '@/components/ui';
-import { TOURIST_DESTINATIONS } from '@/lib/experiences';
+import { IMG } from '@rezho/shared';
 
-/** "Destination": Cameroonian tourist sites, designed as a sibling of "Expérience" with a slightly distinct bottom-card treatment. */
-export function DestinationCarousel({ interval = 3500 }: { interval?: number }) {
+const TOP_CITIES = [
+  { city: 'Douala', subtitle: 'Capitale économique', image: IMG.city1 },
+  { city: 'Yaoundé', subtitle: 'Capitale politique', image: IMG.building1 },
+  { city: 'Kribi', subtitle: 'Plages & chutes de la Lobé', image: IMG.beach1 },
+  { city: 'Limbe', subtitle: 'Sable noir & jardin botanique', image: IMG.beach2 },
+];
+
+/** "Les villes les plus visitées": 2×2 grid of city cards. */
+export function DestinationCarousel() {
   return (
-    <AutoSlider
-      items={TOURIST_DESTINATIONS}
-      interval={interval}
-      label="Destinations touristiques au Cameroun"
-      dotLabel={(d) => `Afficher la destination ${d.name}`}
-      renderSlide={(d, { active }) => (
+    <div className="grid grid-cols-2 gap-3">
+      {TOP_CITIES.map((c) => (
         <Link
-          to={`/accommodations?city=${encodeURIComponent(d.city)}`}
-          aria-current={active ? 'true' : undefined}
-          aria-label={`${d.name} à ${d.city} — découvrir cette destination`}
-          draggable={false}
-          className="relative block h-[164px] overflow-hidden rounded-[18px] bg-ink-100 shadow-card"
+          key={c.city}
+          to={`/accommodations?city=${encodeURIComponent(c.city)}`}
+          aria-label={`${c.city} — ${c.subtitle}`}
+          className="relative block h-[130px] overflow-hidden rounded-[10px] bg-ink-100 shadow-card"
         >
-          <img src={d.image} alt={d.name} className="absolute inset-0 h-full w-full object-cover" loading="lazy" draggable={false} />
-          <div className="absolute inset-0 bg-gradient-to-t from-brand-950/90 via-brand-950/35 to-black/10" />
-          <div className="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-brand-900/80 px-2.5 py-0.5 text-[10px] font-bold text-lime-400 backdrop-blur-sm">
-              <Mountain size={10} /> {d.tag}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-bold text-brand-900">
-              <MapPin size={10} /> {d.city} · {d.region}
-            </span>
-          </div>
-          <div className="absolute inset-x-0 bottom-0 p-3.5 text-white">
-            <p className="text-[16px] font-extrabold leading-tight">{d.name}</p>
-            <div className="mt-1 flex items-end justify-between gap-2">
-              <p className="clamp-2 flex-1 text-[11.5px] leading-snug text-white/85">{d.description}</p>
-              <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-white/15 px-2.5 text-[11px] font-bold text-white ring-1 ring-white/25 backdrop-blur-sm">
-                Explorer <ArrowRight size={11} />
-              </span>
-            </div>
+          <img src={c.image} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 p-2.5 text-white">
+            <p className="text-[15px] font-extrabold leading-tight">{c.city}</p>
+            <p className="truncate text-[10.5px] text-white/90">{c.subtitle}</p>
           </div>
         </Link>
-      )}
-    />
+      ))}
+    </div>
   );
 }

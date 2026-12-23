@@ -80,7 +80,7 @@ function ItemRail({
   items,
   favorites,
   onToggleFavorite,
-  imageRadiusClass = 'rounded-[18px]',
+  imageRadiusClass = 'rounded-[10px]',
 }: {
   items: CatalogCardItem[];
   favorites: string[];
@@ -218,6 +218,13 @@ export function HomeScreen() {
                 </button>
               );
             })}
+            <Link
+              to={withCity('/experiences')}
+              className="flex h-[46px] shrink-0 items-center gap-2 rounded-full border border-ink-100 bg-white px-4 text-[14px] font-semibold text-ink-700 shadow-[0_2px_8px_rgba(15,26,20,0.08)] hover:text-ink-900"
+            >
+              <span className="text-[19px] leading-none" aria-hidden="true">🎉</span>
+              Expérience
+            </Link>
           </div>
 
           {/* "Tous" → the three services to book; a category → its best offers */}
@@ -227,8 +234,8 @@ export function HomeScreen() {
                 <h2 className="mb-3 text-[15px] font-bold text-ink-900">Nos services</h2>
                 <div className="grid grid-cols-3 gap-3">
                   {SERVICES.map(({ to, label, cta, image, icon: Icon }) => (
-                    <Link key={to} to={withCity(to)} className="group flex flex-col overflow-hidden rounded-[18px] bg-white shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
-                      <div className="relative h-[84px] bg-ink-100">
+                    <Link key={to} to={withCity(to)} className="group flex flex-col overflow-hidden rounded-[10px] bg-white shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
+                      <div className="relative h-[116px] bg-ink-100">
                         <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
                         <span className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-[9px] bg-white/95 text-brand-700 shadow-card">
                           <Icon size={15} />
@@ -262,7 +269,20 @@ export function HomeScreen() {
           <PopularCarousel items={POPULAR} favorites={favorites} onToggleFavorite={toggleFavorite} interval={3000} />
         </section>
 
-        {/* 3. Expérience — major events & Day/Night hotspots */}
+        {/* 3. Les villes les plus visitées */}
+        <section className="mt-6" aria-labelledby="destination-title">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 id="destination-title" className="text-[15px] font-bold text-ink-900">
+              Les villes les plus visitées
+            </h2>
+            <Link to="/accommodations" className="inline-flex items-center gap-1 text-[12px] font-semibold text-brand-700">
+              Explorer <ArrowRight size={14} />
+            </Link>
+          </div>
+          <DestinationCarousel />
+        </section>
+
+        {/* 4. Expérience — major events & Day/Night hotspots */}
         <section className="mt-6" aria-labelledby="experience-title">
           <div className="mb-3 flex items-center justify-between">
             <div>
@@ -276,20 +296,9 @@ export function HomeScreen() {
           <DiscoverCarousel interval={3000} />
         </section>
 
-        {/* 4. Destination — tourist places in Cameroon */}
-        <section className="mt-6" aria-labelledby="destination-title">
-          <div className="mb-3">
-            <h2 id="destination-title" className="text-[15px] font-bold text-ink-900">
-              Destination
-            </h2>
-            <p className="text-[12px] text-ink-500">Les endroits touristiques incontournables au Cameroun</p>
-          </div>
-          <DestinationCarousel interval={3500} />
-        </section>
-
         {/* 5. Advertising — golden "offer" treatment */}
-        <Link to="/vehicles" className="gold-border mt-6 block rounded-[18px] p-[2px] shadow-card">
-          <div className="relative overflow-hidden rounded-[16px] bg-brand-900 text-white">
+        <Link to="/vehicles" className="gold-border mt-6 block rounded-[12px] p-[2px] shadow-card">
+          <div className="relative overflow-hidden rounded-[10px] bg-brand-900 text-white">
             <span className="gold-shine" aria-hidden="true" />
             <div className="flex items-stretch">
               <div className="relative flex-1 px-4 py-4">

@@ -29,7 +29,7 @@ export function DiscoverCarousel({ interval = 3000 }: { interval?: number }) {
       renderSlide={(e, { active }) => (
         <div
           aria-current={active ? 'true' : undefined}
-          className="relative block h-[156px] overflow-hidden rounded-[18px] bg-ink-100 shadow-card"
+          className="relative block h-[210px] overflow-hidden rounded-[10px] bg-ink-100 shadow-card"
         >
           <img src={e.image} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" draggable={false} />
           <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/10" />

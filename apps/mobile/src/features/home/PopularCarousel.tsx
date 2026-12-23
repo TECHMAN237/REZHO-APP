@@ -31,7 +31,7 @@ export function PopularCarousel({ items, favorites, onToggleFavorite, interval =
       label="Offres populaires"
       dotLabel={(p, i) => `Afficher l’offre ${i + 1} : ${p.name}`}
       renderSlide={(p, { index, active }) => (
-        <div className="relative h-[210px] overflow-hidden rounded-[20px] bg-ink-100 shadow-card">
+        <div className="relative h-[210px] overflow-hidden rounded-[10px] bg-ink-100 shadow-card">
           <Link to={p.to} className="absolute inset-0 block" aria-current={active ? 'true' : undefined} draggable={false}>
             <img src={p.image} alt={p.name} className="absolute inset-0 h-full w-full object-cover" loading={index === 0 ? 'eager' : 'lazy'} draggable={false} />
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />

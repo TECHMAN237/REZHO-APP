@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, MapPin } from 'lucide-react';
 
 interface ListingCardProps {
   /** Photos to scroll horizontally in the landscape gallery. */
@@ -18,6 +18,10 @@ interface ListingCardProps {
   children: ReactNode;
   /** Optional left side of the bottom row (typically the price), opposite "Voir plus". */
   footerLeft?: ReactNode;
+  /** Details shown at the end of the description, before the "Voir plus" row. */
+  details?: ReactNode;
+  /** Neighbourhood / address shown on the photo. */
+  location?: string;
   className?: string;
 }
 
@@ -35,6 +39,8 @@ export function ListingCard({
   topRight,
   children,
   footerLeft,
+  details,
+  location,
   className = '',
 }: ListingCardProps) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -68,7 +74,7 @@ export function ListingCard({
   };
 
   return (
-    <article className={`overflow-hidden rounded-[18px] bg-white shadow-card ${className}`}>
+    <article className={`overflow-hidden rounded-[10px] bg-white shadow-card ${className}`}>
       <div className="relative h-[196px] w-full bg-ink-100">
         <div
           ref={trackRef}
@@ -96,6 +102,11 @@ export function ListingCard({
 
         {topLeft && <div className="absolute left-3 top-3 z-10">{topLeft}</div>}
         {topRight && <div className="absolute right-3 top-3 z-10">{topRight}</div>}
+        {location && (
+          <span className="absolute bottom-2.5 left-3 z-10 inline-flex max-w-[36%] items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white">
+            <MapPin size={10} className="shrink-0" /> <span className="truncate">{location}</span>
+          </span>
+        )}
 
         {dotCount > 1 && (
           <div
@@ -120,6 +131,7 @@ export function ListingCard({
 
       <div className="p-3.5">
         {children}
+        {details && <div className="mt-2.5">{details}</div>}
         <div className="mt-3 flex items-center justify-between gap-2 border-t border-ink-100 pt-2.5">
           <div className="min-w-0">{footerLeft}</div>
           <Link

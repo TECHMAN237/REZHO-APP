@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, BedDouble, MapPin, Star, Check } from 'lucide-react';
+import { ArrowLeft, BedDouble, MapPin, Maximize2, Star, Check, Users } from 'lucide-react';
 import { ACCOMMODATIONS, AMENITY_LABEL, formatFCFA } from '@rezho/shared';
 import { Button, FavoriteButton, ListingCard, Rating } from '@/components/ui';
 import { LocationMap } from '@/components/cards/LocationMap';
+import { FactTiles, LabelTiles } from '@/components/cards/ListingDetails';
 import { AssistantFab } from '@/components/layout/AssistantFab';
 import { AMENITY_ICON } from '@/lib/amenities';
 import { getRoomDetails } from '@/lib/rooms';
@@ -130,6 +131,19 @@ export function AccommodationDetailScreen() {
                         title={r.name}
                         images={roomInfo.images}
                         moreTo={`/accommodations/${item.id}/rooms/${r.id}`}
+                        location={item.address}
+                        details={
+                          <div className="space-y-2">
+                            <FactTiles
+                              items={[
+                                { icon: BedDouble, label: 'Lit', value: r.bed },
+                                { icon: Users, label: 'Capacité', value: `${r.capacity} pers.` },
+                                { icon: Maximize2, label: 'Surface', value: `${roomInfo.surface} m²` },
+                              ]}
+                            />
+                            <LabelTiles items={r.amenities.slice(0, 4).map((a) => ({ icon: AMENITY_ICON[a], label: AMENITY_LABEL[a].split(' ')[0]! }))} />
+                          </div>
+                        }
                         footerLeft={
                           <p className="text-[14px] font-bold text-brand-700">
                             {formatFCFA(r.pricePerNight)} <span className="text-[11px] font-medium text-ink-500">/ nuit</span>

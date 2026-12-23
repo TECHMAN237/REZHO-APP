@@ -99,8 +99,22 @@ export function VehicleListScreen() {
                   title={v.name}
                   images={v.images}
                   moreTo={`/vehicles/${v.id}`}
+                  location={`${v.agency}, ${v.city}`}
                   topLeft={<Badge tone={v.available ? 'success' : 'danger'}>{v.available ? 'Disponible' : 'Indisponible'}</Badge>}
                   topRight={<FavoriteButton active={favorites.includes(v.id)} onToggle={() => toggleFavorite(v.id)} />}
+                  details={
+                    <div className="flex items-center gap-3 text-[11px] text-ink-700">
+                      <span className="flex items-center gap-1">
+                        <Settings2 size={13} className="text-brand-700" /> {v.transmission}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Fuel size={13} className="text-brand-700" /> {v.fuel}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Users size={13} className="text-brand-700" /> {v.seats} places
+                      </span>
+                    </div>
+                  }
                   footerLeft={
                     <p className="text-[14px] font-bold text-brand-700">
                       {formatFCFA(v.pricePerDay)} <span className="text-[11px] font-medium text-ink-500">/ jour</span>
@@ -115,17 +129,6 @@ export function VehicleListScreen() {
                     <Rating value={v.rating} count={v.reviews} />
                     <span className="flex items-center gap-1">
                       <MapPin size={12} /> {v.city}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 flex items-center gap-3 text-[11px] text-ink-700">
-                    <span className="flex items-center gap-1">
-                      <Settings2 size={12} /> {v.transmission}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Fuel size={12} /> {v.fuel}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Users size={12} /> {v.seats} places
                     </span>
                   </div>
                   <p className="mt-2 clamp-2 text-[12px] leading-relaxed text-ink-700">{v.description}</p>

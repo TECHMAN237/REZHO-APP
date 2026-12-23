@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ChevronDown, Clock, MapPin, SearchX, SlidersHorizontal } from 'lucide-react';
 import { CITIES, RESTAURANTS, formatFCFA, matches, type City } from '@rezho/shared';
 import { BottomSheet, Button, Chip, EmptyState, FavoriteButton, ListingCard, Rating, Select } from '@/components/ui';
+import { LabelTiles, restaurantServices } from '@/components/cards/ListingDetails';
 import { Screen } from '@/components/layout/Screen';
 import { AssistantFab } from '@/components/layout/AssistantFab';
 import { useAppStore } from '@/store/useAppStore';
@@ -98,12 +99,14 @@ export function RestaurantListScreen() {
                   title={r.name}
                   images={r.images}
                   moreTo={`/restaurants/${r.id}`}
+                  location={`${r.address}`}
                   topLeft={
                     <span className="rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-ink-900 shadow-sm">
                       {r.cuisine}
                     </span>
                   }
                   topRight={<FavoriteButton active={favorites.includes(r.id)} onToggle={() => toggleFavorite(r.id)} />}
+                  details={<LabelTiles items={restaurantServices(r.id).slice(0, 4)} />}
                   footerLeft={
                     <p className="text-[13px] font-bold text-brand-700">
                       env. {formatFCFA(r.avgPrice)} <span className="text-[11px] font-medium text-ink-500">/ pers.</span>

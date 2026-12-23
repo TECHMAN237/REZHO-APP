@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronDown, MapPin, SearchX, SlidersHorizontal, Users } from 'lucide-react';
-import { ACCOMMODATIONS, ACCOMMODATION_TYPE_LABEL, CITIES, formatFCFA, matches, type AccommodationType, type City } from '@rezho/shared';
+import { BedDouble, ChevronDown, MapPin, Maximize2, SearchX, SlidersHorizontal, Users } from 'lucide-react';
+import { ACCOMMODATIONS, ACCOMMODATION_TYPE_LABEL, AMENITY_LABEL, CITIES, formatFCFA, matches, type AccommodationType, type City } from '@rezho/shared';
 import { Badge, BottomSheet, Button, Chip, Counter, EmptyState, FavoriteButton, ListingCard, Rating, Select } from '@/components/ui';
 import { Screen } from '@/components/layout/Screen';
+import { FactTiles, LabelTiles } from '@/components/cards/ListingDetails';
+import { AMENITY_ICON } from '@/lib/amenities';
+import { getRoomDetails } from '@/lib/rooms';
 import { AssistantFab } from '@/components/layout/AssistantFab';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -162,6 +165,19 @@ export function AccommodationListScreen() {
                     </div>
                   }
                   topRight={<FavoriteButton active={favorites.includes(a.id)} onToggle={() => toggleFavorite(a.id)} />}
+                  location={a.address}
+                  details={
+                    <div className="space-y-2">
+                      <FactTiles
+                        items={[
+                          { icon: BedDouble, label: 'Lit', value: a.rooms[0]?.bed ?? 'Lit double' },
+                          { icon: Users, label: 'Capacité', value: `${a.capacity} pers.` },
+                          { icon: Maximize2, label: 'Surface', value: `${a.rooms[0] ? getRoomDetails(a, a.rooms[0]).surface : 25} m²` },
+                        ]}
+                      />
+                      <LabelTiles items={a.amenities.slice(0, 4).map((k) => ({ icon: AMENITY_ICON[k], label: AMENITY_LABEL[k].split(' ')[0]! }))} />
+                    </div>
+                  }
                   footerLeft={
                     <p className="text-[14px] font-bold text-brand-700">
                       {formatFCFA(a.pricePerNight)} <span className="text-[11px] font-medium text-ink-500">/ nuit</span>
